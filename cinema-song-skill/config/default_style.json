@@ -1,0 +1,71 @@
+{
+  "_comment": "Tunable presets for the Cinema Song Skill. Colors are hex; positions are chosen by recipe in place_lyrics.py.",
+  "letterbox": 0.11,
+  "color_grade": {
+    "contrast": 1.08,
+    "saturation": 1.14,
+    "temperature": 0.18,
+    "lift": 0.0,
+    "gamma": 1.0
+  },
+  "vignette": {
+    "strength": 0.55,
+    "radius": 0.72
+  },
+  "film_grain": {
+    "amount": 0.05,
+    "seed": 42
+  },
+  "font": null,
+  "font_size_ratio": 0.058,
+  "recipes": ["sky", "wall", "neon", "float", "reflection", "glitch"],
+  "styles": {
+    "sky": {
+      "color": "#fdfdfd",
+      "stroke_color": "#0a0a0a",
+      "stroke_width": 2,
+      "glow": false
+    },
+    "wall": {
+      "color": "#1a1a1a",
+      "stroke_color": "#f5f1e6",
+      "stroke_width": 3,
+      "glow": false
+    },
+    "neon": {
+      "color": "#ff3bd4",
+      "stroke_color": "#ff3bd4",
+      "stroke_width": 1,
+      "glow": true,
+      "glow_color": "#ff3bd4",
+      "glow_alpha": 0.9,
+      "glow_layers": 6
+    },
+    "float": {
+      "color": "#ffffff",
+      "stroke_color": "#000000",
+      "stroke_width": 2,
+      "glow": true,
+      "glow_color": "#ffffff",
+      "glow_alpha": 0.5,
+      "glow_layers": 4
+    },
+    "reflection": {
+      "color": "#cfd8ff",
+      "stroke_color": "#0a0a0a",
+      "stroke_width": 1,
+      "glow": true,
+      "glow_color": "#88aaff",
+      "glow_alpha": 0.6,
+      "glow_layers": 4,
+      "flip": true
+    },
+    "glitch": {
+      "color": "#ffffff",
+      "stroke_color": "#000000",
+      "stroke_width": 1,
+      "glow": false,
+      "rgb_split": 5
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Midnight Drive (demo)",
+  "artist": "Cinema Song Skill",
+  "segments": [
+    {"text": "Headlights cut the rain", "start": 0.0, "end": 3.4},
+    {"text": "City humming low", "start": 3.4, "end": 6.8},
+    {"text": "We were chasing something", "start": 6.8, "end": 10.2},
+    {"text": "We could never name", "start": 10.2, "end": 13.6},
+    {"text": "Neon on the window", "start": 13.6, "end": 17.0},
+    {"text": "Heartbeat out of time", "start": 17.0, "end": 20.4},
+    {"text": "Hold the wheel and wonder", "start": 20.4, "end": 23.8},
+    {"text": "If the night's a line", "start": 23.8, "end": 27.2},
+    {"text": "And the song keeps turning", "start": 27.2, "end": 30.6},
+    {"text": "Like the road's on fire", "start": 30.6, "end": 34.0}
+  ]
+}
