@@ -1,0 +1,24 @@
+# Anime Lyric Reel — Python dependencies
+# The reference scripts are built to run with nothing but the standard library
+# plus Pillow + numpy. Everything else is optional and degrades gracefully.
+
+Pillow>=9.2.0
+numpy>=1.21.0
+
+# Recommended: system ffmpeg. If you don't have it, this pip package supplies a
+# static build that the scripts will pick up automatically.
+# imageio-ffmpeg>=0.4.9
+
+# Optional: accurate beat detection + energy curve from the song itself.
+# Without it, beatgrid.py estimates tempo from the waveform envelope (good
+# enough for cut timing) and falls back to a fixed BPM.
+# librosa>=0.10.0
+# soundfile>=0.12.0
+
+# Notes
+# -----
+# * MoviePy is NOT required — this skill drives ffmpeg directly, which is faster
+#   and far more predictable for filter-heavy work like grain, bloom and zoompan.
+# * libass must be compiled into your ffmpeg for subtitle burn-in. System builds
+#   have it; `ffmpeg -filters | grep subtitles` tells you in one second. If it is
+#   missing, render.py can emit an .ass/.srt sidecar you can burn elsewhere.

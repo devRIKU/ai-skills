@@ -1,0 +1,11 @@
+{
+  "title": "Teaser (demo)",
+  "artist": "Anime Lyric Reel",
+  "duration": 10.2,
+  "segments": [
+    { "text": "Naina", "start": 0.0, "end": 2.2 },
+    { "text": "Zakhm pe marham", "start": 2.2, "end": 4.8 },
+    { "text": "Phool pe shabnam", "start": 4.8, "end": 7.6 },
+    { "text": "Chand sa chehra tera", "start": 7.6, "end": 10.2 }
+  ]
+}

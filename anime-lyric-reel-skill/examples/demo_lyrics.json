@@ -1,0 +1,18 @@
+{
+  "_comment": "Demo lyrics written for this skill (not from any published song). Timings are in seconds and land on the demo click track's beats at 92 BPM. Use this file to rehearse the pipeline end to end.",
+  "title": "Rangreza (demo)",
+  "artist": "Anime Lyric Reel",
+  "duration": 32.0,
+  "segments": [
+    { "text": "Chandni gira ke raat ke aangan mein", "start": 3.26, "end": 6.52 },
+    { "text": "Tere naam likhi ek chitthi", "start": 6.52, "end": 9.13 },
+    { "text": "Naina, naina, teri naina", "start": 9.13, "end": 12.39 },
+    { "text": "Zakhm pe marham, phool pe shabnam", "start": 12.39, "end": 15.65 },
+    { "text": "Baarish mein bheegi teri baatein", "start": 15.65, "end": 18.26 },
+    { "text": "Sheher ki galiyon mein dhoop bikti hai", "start": 18.26, "end": 21.52 },
+    { "text": "Sapna tha ya khwab tha", "start": 21.52, "end": 23.48 },
+    { "text": "Ishq kahe toh safar kahe", "start": 23.48, "end": 26.09 },
+    { "text": "Sur koi chhed de, dhol koi baaj de", "start": 26.09, "end": 28.70 },
+    { "text": "Naina, naina, teri naina", "start": 28.70, "end": 32.0 }
+  ]
+}
