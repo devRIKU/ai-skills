@@ -78,6 +78,29 @@ blocks), and never hold a pose for more than ~1.5 s.
 `lens` 28 mm is wide on purpose — it exaggerates the near blocks and makes
 the world feel big.
 
+## Winter: snow and a snowman
+
+Two optional switches, both off by default, both in
+`config/minecraft_winter_preset.json`:
+
+```json
+"snow_count": 120, "snowman": true, "snowman_at": [2.6, 0.0]
+```
+
+**Snow** is `snow_count` tiny emissive cubes (`0.05-0.11` units), spread over
+the terrain at random x/y, each on a straight fall from `height_max*block + 9`
+down to the ground. The fall is keyed at 10 points, which reads as linear
+motion, with a small sine drift on x. Cost is `snow_count` objects — cheap,
+but keep it under ~200 on a small VM.
+
+**The snowman** is a parented empty at `snowman_at`, standing on whatever
+column is under it: three stacked white blocks (0.95 / 0.70 / 0.46), two coal
+eyes and a carrot nose on the −Y face (the side the camera approaches from).
+Its colours are `snowman_color` plus the hard-coded coal and carrot.
+
+For the winter look, pair it with a pale `sky`, a warm low `sun_color` and
+white terrain (`grass`/`stone`/`snow` set to whites and cold greys).
+
 ## Light and sky
 
 - `sky` is the world background colour (a light blue); `sky_strength` 1.0

@@ -17,4 +17,6 @@ if ! command -v blender >/dev/null 2>&1; then
   exit 1
 fi
 
-blender -b -P "$SCENE"
+# --factory-startup skips the user prefs, -noaudio skips the audio device:
+# both save a few hundred MB and several seconds on a small VM.
+blender -b --factory-startup -noaudio -P "$SCENE"

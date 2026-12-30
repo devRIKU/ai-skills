@@ -5,10 +5,11 @@ A skill for AI agents: turn a song + a few lyric lines into a 9:16
 popping in on the beat) or a **Minecraft-style blockworld** with a sweeping
 camera — rendered headless in Blender and finished with ffmpeg.
 
-Built from two Instagram reels:
+Built from three Instagram reels:
 
 - *"Love Me Not | 3D Typography Edit"* — @hrq.aep1
 - *"From the start | Minecraft Blender Edit"* — @puffinontt
+- *"Snowman by Sia | Minecraft Blender edit"* — @puffinontt (winter preset)
 
 ## Quick start
 
@@ -27,6 +28,14 @@ python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
 # no Blender? 2D fallback (typography only)
 python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
     --style typography --no-blender --out reel.mp4
+
+# small VM (1-2 vCPU, 2 GB, no GPU): half-res JPEG frames, 8 samples, fast encode
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style typography --no-blender --lite --out reel.mp4
+
+# winter / Christmas blockworld
+python scripts/make_reel.py --audio snowman.mp3 --lyrics lyrics.txt \
+    --style blockworld --config config/minecraft_winter_preset.json --out winter.mp4
 ```
 
 A lyric file is just lines; `[mm:ss.xx]` stamps are optional:
@@ -65,6 +74,7 @@ analyze_audio.py  ->  plan_timeline.py  ->  build_*_scene.py  ->  blender  ->  c
 | `SKILL.md` | the playbook the agent follows |
 | `config/typography_preset.json` | the type look (extrude, metal, camera) |
 | `config/minecraft_preset.json` | the blockworld look (seed, grid, sun) |
+| `config/minecraft_winter_preset.json` | snow, snowman, cold sky |
 | `scripts/analyze_audio.py` | beat grid + onsets |
 | `scripts/plan_timeline.py` | lyrics + beats → word timeline |
 | `scripts/build_typography_scene.py` | emits the 3D type `scene.py` |
@@ -76,7 +86,7 @@ analyze_audio.py  ->  plan_timeline.py  ->  build_*_scene.py  ->  blender  ->  c
 | `scripts/make_reel.py` | runs all six stages |
 | `scripts/render.sh` | `blender -b -P scene.py` wrapper |
 | `scripts/media_to_text.py` | text-only copy: media → PDF/CSV |
-| `references/` | style breakdown, bpy notes, beat sync, ffmpeg, Reels specs |
+| `references/` | style breakdown, bpy notes, beat sync, ffmpeg, Reels specs, small-VM playbook |
 | `examples/` | lyric sheet, a real timeline.json, sample-audio generator, walkthrough |
 | `assets/` | 6 s test track, its beat CSV, a poster frame, a 6 s preview |
 
@@ -93,3 +103,5 @@ analyze_audio.py  ->  plan_timeline.py  ->  build_*_scene.py  ->  blender  ->  c
 - The lyric lines in `examples/` are placeholders, not the reference songs.
 - `scripts/media_to_text.py` converts every media file in a copy of this
   skill to PDF/CSV, for agents that cannot accept binary files.
+- Measured on a 1 vCPU / 2 GB VM: the `--lite --no-blender` pipeline takes
+  about 5 seconds for a 6 s reel. See `references/small_vm.md`.

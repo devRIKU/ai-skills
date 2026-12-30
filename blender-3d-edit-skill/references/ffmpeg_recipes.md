@@ -36,6 +36,7 @@ ffmpeg -y -framerate 30 -i build/frames/frame_%04d.png -i song.mp3 \
 | Final post | `--crf 18` (default) — ~10-65 MB for 6 s |
 | Chat preview | `--size 540x960 --crf 27 --grain 4` — a few hundred KB |
 | Smallest that still looks right | `--crf 24 --grain 2` |
+| Small VM, upscaling a lite render | `--size 1080x1920 --preset veryfast --crf 22 --grain 0 --threads 2` — ~4 s, ~0.4 MB |
 
 ## One-off commands
 

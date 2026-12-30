@@ -49,6 +49,34 @@ The Minecraft look is cheap in geometry and expensive in **camera**: 300
 cubes look like a world only because the camera sweeps through them. Keep the
 camera moving and keep the sun low.
 
+## Reference 3 — "Snowman by Sia | Minecraft Blender edit"
+
+- Creator: **@puffinontt** · posted 2026-12-22 · ~539k likes, ~4.4M plays
+- Caption: *"Snowman by Sia | Minecraft Blender edit"*
+- Tags: `#minecraftanimation #minecraft #minecraftedit #christmas #fyp`
+
+The same blockworld look, turned seasonal. What changes:
+
+| Element | Winter choice | Where it lives here |
+|---|---|---|
+| Ground | White terrain, pale grey stone, no grass green | `config/minecraft_winter_preset.json` |
+| Sky / sun | Pale cold sky, warm low sun for a long golden edge | `sky`, `sun_color`, `sun_energy` |
+| Weather | Falling snow — small white cubes drifting down | `snow_count`, `snowman` in the builder |
+| Prop | A blocky snowman: three stacked white blocks, coal eyes, a carrot | `snowman: true` |
+| Wardrobe | Red shirt on the character | `shirt` |
+
+Run it with:
+
+```bash
+python scripts/make_reel.py --audio snowman.mp3 --lyrics lyrics.txt \
+    --style blockworld --config config/minecraft_winter_preset.json \
+    --out winter.mp4
+```
+
+The snow is 120 tiny emissive cubes, each on a straight keyed fall — cheap
+geometry, and the camera move does the rest. Change `snow_count` for heavier
+or lighter snow; `snowman_at` moves the snowman.
+
 ## The shared grammar
 
 1. **Vertical, 1080x1920, 30 fps.** Native Reels spec.

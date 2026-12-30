@@ -18,12 +18,28 @@ style only) so you can check timing and pacing in seconds.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# --lite: the small-VM profile. Renders at half resolution, 8 samples, no
+# motion blur, JPEG frames, then upscales in ffmpeg. ~4x fewer pixels and a
+# ~10x faster encoder — the difference between "usable" and "overnight" on a
+# 1-2 vCPU box with no GPU.
+LITE = {
+    "width": 540, "height": 960,
+    "samples": 8,
+    "motion_blur": False,
+    "image_format": "JPEG",
+    "jpeg_quality": 88,
+    "threads": 2,
+    "grid": 12,
+    "noise_freq": 0.22,
+}
 
 
 def step(title: str) -> None:
@@ -49,6 +65,8 @@ def main() -> None:
     ap.add_argument("--workdir", default="build")
     ap.add_argument("--no-blender", action="store_true",
                     help="use the 2D fallback renderer instead of Blender")
+    ap.add_argument("--lite", action="store_true",
+                    help="small-VM profile: half-res JPEG frames, 8 samples, no motion blur, fast encode")
     ap.add_argument("--cover", type=float, default=None,
                     help="timestamp (s) for a cover still")
     args = ap.parse_args()
@@ -59,6 +77,19 @@ def main() -> None:
     wd = os.path.abspath(args.workdir)
     frames = os.path.join(wd, "frames")
     os.makedirs(wd, exist_ok=True)
+
+    if args.lite:
+        with open(cfg) as fh:
+            data = json.load(fh)
+        for k, v in LITE.items():
+            if k in ("grid", "noise_freq") and k not in data:
+                continue
+            data[k] = v
+        cfg = os.path.join(wd, "config.lite.json")
+        with open(cfg, "w") as fh:
+            json.dump(data, fh, indent=1)
+        print("lite profile: %dx%d, %d samples, JPEG frames, fast encode"
+              % (data["width"], data["height"], data["samples"]))
     if os.path.isdir(frames):
         shutil.rmtree(frames)
 
@@ -88,7 +119,7 @@ def main() -> None:
         run([py, os.path.join(HERE, "fake3d_preview.py"), "--timeline", timeline,
              "--config", cfg, "--out", frames])
     elif blender:
-        run([blender, "-b", "-P", scene])
+        run([blender, "-b", "--factory-startup", "-noaudio", "-P", scene])
     else:
         sys.exit("make_reel: blender not found on PATH.\n"
                  "  Install Blender 4.x, or re-run with --no-blender for the 2D preview.")
@@ -96,6 +127,9 @@ def main() -> None:
     step("5/6 compose")
     cmd = [py, os.path.join(HERE, "compose.py"), "--frames", frames,
            "--audio", args.audio, "--out", args.out]
+    if args.lite:
+        cmd += ["--size", "1080x1920", "--preset", "veryfast", "--crf", "22",
+                "--grain", "0", "--threads", "2"]
     if args.cover is not None:
         cmd += ["--cover", str(args.cover), "--cover-out", os.path.join(wd, "cover.png")]
     run(cmd)

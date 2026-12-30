@@ -26,10 +26,25 @@ def setup_scene(cfg):
     scene.render.resolution_y = cfg["height"]
     scene.render.resolution_percentage = 100
     scene.render.fps = cfg["fps"]
-    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.file_format = cfg.get("image_format", "PNG")
     scene.render.image_settings.color_mode = "RGB"
     scene.render.film_transparent = False
-    for eng in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+    if scene.render.image_settings.file_format == "JPEG":
+        scene.render.image_settings.quality = int(cfg.get("jpeg_quality", 88))
+    try:
+        scene.render.use_persistent_data = True      # keep scene data between frames
+    except AttributeError:
+        pass
+    if cfg.get("threads"):
+        try:
+            scene.render.threads_mode = "FIXED"
+            scene.render.threads = int(cfg["threads"])
+        except Exception:
+            pass
+    engines = ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE")
+    if cfg.get("engine"):
+        engines = (cfg["engine"],) + engines
+    for eng in engines:
         try:
             scene.render.engine = eng
             break

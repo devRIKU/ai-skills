@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-fake3d_preview.py — a zero-Blender fallback renderer.
+fake3d_preview.py — the small-VM renderer: 2D kinetic typography, no Blender.
 
-Draws the same word-by-word kinetic typography as the Blender scene, in 2D
-with Pillow (offset copies fake the extrusion, a blur fakes the bloom). Use
-it to check timing and pacing in seconds, before spending minutes on a
-Blender render, or when Blender is not installed.
+Same word-by-word timing as the Blender scene, drawn with Pillow (offset
+copies fake the extrusion, a blur fakes the bloom). Each word is rendered
+ONCE into a sprite and the frames only resize and paste it, so a 180-frame
+1080x1920 sequence costs a few seconds on one core instead of minutes.
 
     python fake3d_preview.py --timeline timeline.json \
         --config config/typography_preset.json --out build/frames
 
 Writes frame_0001.png ... at the preset's width/height/fps — the same
-contract the Blender scene writes, so compose.py does not care which one ran.
+contract the Blender scene writes, so compose.py cannot tell which one ran.
 """
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ import math
 import os
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+FONT_PATH = ""
 FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -30,6 +32,8 @@ FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "C:/Windows/Fonts/arialbd.ttf",
 ]
+
+SPRITE_SCALE = 1.25        # sprites are drawn at the biggest pop scale, then shrunk
 
 
 def find_font(cfg: dict) -> str:
@@ -45,9 +49,9 @@ def find_font(cfg: dict) -> str:
 def pop_scale(u: float) -> float:
     """u = seconds since the word appeared. Overshoot, then settle."""
     if u < 0.10:
-        return 0.50 + 0.70 * (u / 0.10)          # 0.50 -> 1.20
+        return 0.50 + 0.70 * (u / 0.10)            # 0.50 -> 1.20
     if u < 0.24:
-        return 1.20 - 0.20 * ((u - 0.10) / 0.14)  # 1.20 -> 1.00
+        return 1.20 - 0.20 * ((u - 0.10) / 0.14)   # 1.20 -> 1.00
     return 1.0
 
 
@@ -62,48 +66,45 @@ def fit_size(draw, text, font_path, max_w, start):
 
 
 def make_bg(w, h, bg):
-    """Vertical gradient, a touch lighter in the middle — depth without Blender."""
-    top = tuple(int(c * 255) for c in bg)
-    mid = tuple(min(255, int(c * 255) + 14) for c in bg)
-    img = Image.new("RGB", (w, h), top)
-    px = img.load()
-    for y in range(h):
-        u = abs((y / (h - 1)) - 0.5) * 2.0
-        c = tuple(int(mid[k] + (top[k] - mid[k]) * u) for k in range(3))
-        for x in range(w):
-            px[x, y] = c
-    return img.convert("RGBA")
+    """Vertical gradient, a touch lighter in the middle. numpy, so it is instant."""
+    top = np.array(bg, dtype=np.float32) * 255.0
+    mid = np.minimum(255.0, top + 14.0)
+    u = np.abs(np.linspace(-1.0, 1.0, h, dtype=np.float32))[:, None]
+    col = (mid + (top - mid) * u)[:, None, :]              # (h, 1, 3)
+    arr = np.repeat(col, w, axis=1).astype(np.uint8)
+    return Image.fromarray(arr, "RGB").convert("RGBA")
 
 
-def draw_word(bg, text, size, color, depth):
-    """Composite one fake-extruded word centred on a copy of the background."""
-    w, h = bg.size
+def make_sprite(text, size, color, depth, glow):
+    """One word, extruded + bloomed, cropped to its ink. Returns (image, w, h)."""
+    font = ImageFont.truetype(FONT_PATH, size)
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    x0, y0, x1, y1 = probe.textbbox((0, 0), text, font=font)
+    pad = int(glow * 2.5) + depth + 8
+    w = (x1 - x0) + pad * 2
+    h = (y1 - y0) + pad * 2
+
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    font = ImageFont.truetype(FONT_PATH, size)
-    x0, y0, x1, y1 = d.textbbox((0, 0), text, font=font)
-    tw, th = x1 - x0, y1 - y0
-    x = (w - tw) / 2 - x0
-    y = (h - th) / 2 - y0
+    ox, oy = pad - x0, pad - y0
 
-    # fake extrusion: darker copies stepping down-right behind the face
-    for k in range(depth, 0, -1):
+    for k in range(depth, 0, -1):                       # fake extrusion
         shade = 0.30 + 0.45 * (1.0 - k / depth)
-        fill = (int(color[0] * shade), int(color[1] * shade), int(color[2] * shade), 255)
-        d.text((x + k * 0.9, y + k * 0.9), text, font=font, fill=fill)
-    d.text((x, y), text, font=font, fill=(color[0], color[1], color[2], 255))
+        d.text((ox + k * 0.9, oy + k * 0.9), text, font=font,
+               fill=(int(color[0] * shade), int(color[1] * shade), int(color[2] * shade), 255))
+    d.text((ox, oy), text, font=font, fill=(color[0], color[1], color[2], 255))
 
-    glow = layer.filter(ImageFilter.GaussianBlur(max(2, size // 14)))
-    out = bg.copy()
-    out.alpha_composite(glow)
+    glow_img = layer.filter(ImageFilter.GaussianBlur(glow))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.alpha_composite(glow_img)
     out.alpha_composite(layer)
-    return out
+    return out, w, h
 
 
 def main() -> None:
     global FONT_PATH
 
-    ap = argparse.ArgumentParser(description="2D fallback renderer for the typography edit")
+    ap = argparse.ArgumentParser(description="Small-VM 2D renderer for the typography edit")
     ap.add_argument("--timeline", required=True)
     ap.add_argument("--config", required=True)
     ap.add_argument("--out", default="build/frames")
@@ -123,23 +124,29 @@ def main() -> None:
     bg = make_bg(W, H, cfg["bg"])
     words = tl["words"]
 
-    # fit each word once
-    scratch = ImageDraw.Draw(Image.new("RGB", (W, H)))
-    base = {}
+    # one sprite per word: fit the size, draw once, reuse on every frame
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    sprites = []
     for i, w in enumerate(words):
         text = w["text"].upper() if cfg.get("text_case", "upper") == "upper" else w["text"]
-        base[i] = fit_size(scratch, text, FONT_PATH, W * 0.84, H * 0.22)
+        size = fit_size(probe, text, FONT_PATH, W * 0.84, H * 0.22)
+        size = max(12, int(size * SPRITE_SCALE))
+        color = palette[w["line"] % len(palette)]
+        img, sw, sh = make_sprite(text, size, color,
+                                  depth=max(3, int(size * 0.05)),
+                                  glow=max(2, size // 14))
+        sprites.append((img, sw, sh))
 
     def frame_at(t: float) -> Image.Image:
         img = bg.copy()
         for i, w in enumerate(words):
-            end = w.get("display_end", w["end"])
-            if w["start"] <= t < end:
-                text = w["text"].upper() if cfg.get("text_case", "upper") == "upper" else w["text"]
-                s = pop_scale(t - w["start"])
-                size = max(12, int(base[i] * s))
-                depth = max(3, int(size * 0.05))
-                img = draw_word(img, text, size, palette[w["line"] % len(palette)], depth)
+            if w["start"] <= t < w.get("display_end", w["end"]):
+                s = pop_scale(t - w["start"]) / SPRITE_SCALE
+                sp, sw, sh = sprites[i]
+                nw, nh = max(1, int(sw * s)), max(1, int(sh * s))
+                if (nw, nh) != (sw, sh):
+                    sp = sp.resize((nw, nh), Image.BILINEAR)
+                img.alpha_composite(sp, ((W - nw) // 2, (H - nh) // 2))
                 break
         return img
 
@@ -150,10 +157,17 @@ def main() -> None:
 
     os.makedirs(args.out, exist_ok=True)
     n = int(math.ceil(tl["duration"] * FPS))
+    jpeg = str(cfg.get("image_format", "PNG")).upper() == "JPEG"
+    ext = ".jpg" if jpeg else ".png"
+    quality = int(cfg.get("jpeg_quality", 88))
     for f in range(1, n + 1):
-        frame_at((f - 1) / float(FPS)).convert("RGB").save(
-            os.path.join(args.out, "frame_%04d.png" % f))
-    print("2D preview: %d frames -> %s" % (n, args.out))
+        im = frame_at((f - 1) / float(FPS)).convert("RGB")
+        path = os.path.join(args.out, "frame_%04d%s" % (f, ext))
+        if jpeg:
+            im.save(path, quality=quality, subsampling=1)
+        else:
+            im.save(path)
+    print("2D preview: %d frames (%s) -> %s" % (n, ext, args.out))
 
 
 if __name__ == "__main__":

@@ -127,6 +127,48 @@ def main():
             ob.rotation_euler = (sgn * swing, 0.0, 0.0)
             ob.keyframe_insert(data_path="rotation_euler", frame=f)
 
+    # winter: falling snow (tiny emissive cubes on a dense linear key)
+    n_snow = int(cfg.get("snow_count", 0))
+    if n_snow:
+        snow_fall = make_material("snowfall", (1.0, 1.0, 1.0), 0.0, 0.5, 0.6)
+        flake_mesh = unit_cube_mesh("flake", snow_fall)
+        rnd = random.Random(seed + 99)
+        span = grid * block * 0.6
+        top = hmax * block + 9.0
+        steps = 10
+        for i in range(n_snow):
+            flake = bpy.data.objects.new("snow_%d" % i, flake_mesh)
+            bpy.context.collection.objects.link(flake)
+            sz = rnd.uniform(0.05, 0.11)
+            flake.scale = (sz, sz, sz)
+            x = rnd.uniform(-span, span)
+            y = rnd.uniform(-span, span)
+            z0 = top + rnd.uniform(0.0, 4.0)
+            for k in range(steps + 1):
+                u = k / float(steps)
+                f = 1 + int(u * (total - 1))
+                flake.location = (x + 0.5 * math.sin(u * 6.283 + i), y, z0 * (1.0 - u))
+                flake.keyframe_insert(data_path="location", frame=f)
+
+    # winter: a blocky snowman, standing on its own column
+    if cfg.get("snowman", False):
+        sx, sy = cfg.get("snowman_at", [2.6, 0.0])
+        ci = min(max(int(round(sx / block + half)), 0), grid - 1)
+        cj = min(max(int(round(sy / block + half)), 0), grid - 1)
+        base = height_at(ci, cj) * block
+        snow_mat = make_material("snowman", cfg.get("snowman_color", [0.96, 0.97, 1.0]), 0.0, 0.8)
+        coal = make_material("coal", [0.04, 0.04, 0.05], 0.0, 0.7)
+        carrot = make_material("carrot", [1.0, 0.45, 0.10], 0.0, 0.7)
+        sm = bpy.data.objects.new("snowman", None)
+        bpy.context.collection.objects.link(sm)
+        sm.location = (sx, sy, base)
+        box("sm_base", (0.95, 0.95, 0.95), (0.0, 0.0, 0.48), snow_mat, sm)
+        box("sm_mid", (0.70, 0.70, 0.70), (0.0, 0.0, 1.32), snow_mat, sm)
+        box("sm_head", (0.46, 0.46, 0.46), (0.0, 0.0, 1.93), snow_mat, sm)
+        box("sm_eye_l", (0.07, 0.07, 0.07), (-0.10, -0.22, 2.00), coal, sm)
+        box("sm_eye_r", (0.07, 0.07, 0.07), (0.10, -0.22, 2.00), coal, sm)
+        box("sm_nose", (0.07, 0.26, 0.07), (0.0, -0.33, 1.90), carrot, sm)
+
     # sun
     sun_data = bpy.data.lights.new("Sun", "SUN")
     sun_data.energy = float(cfg.get("sun_energy", 4.0))

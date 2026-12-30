@@ -6,6 +6,7 @@ compose.py — frames + audio -> finished 9:16 reel (H.264 + AAC, faststart).
 
 Applies the finish that makes a render read as an "edit" rather than a
 render: slight contrast/saturation lift, vignette, film grain, yuv420p.
+Accepts a PNG or a JPEG frame sequence.
 Optionally pulls a cover frame.
 
     python compose.py --frames build/frames --audio song.mp3 --out reel.mp4 \
@@ -59,15 +60,22 @@ def main() -> None:
     ap.add_argument("--cover", type=float, default=None,
                     help="timestamp (s) to export a still from")
     ap.add_argument("--cover-out", default="cover.png")
-    ap.add_argument("--size", default="", help="downscale, e.g. 540x960 (for a light preview)")
+    ap.add_argument("--size", default="",
+                    help="resize the output, e.g. 540x960 (preview) or 1080x1920 (upscale a lite render)")
+    ap.add_argument("--preset", default="slow",
+                    help="x264 speed preset: ultrafast/veryfast/fast/medium/slow")
+    ap.add_argument("--threads", type=int, default=0,
+                    help="limit ffmpeg threads (small VMs: 2)")
     args = ap.parse_args()
 
-    frames = sorted(glob.glob(os.path.join(args.frames, "frame_*.png")))
+    frames = sorted(glob.glob(os.path.join(args.frames, "frame_*.png")) +
+                    glob.glob(os.path.join(args.frames, "frame_*.jpg")))
     if not frames:
-        sys.exit("compose: no frame_*.png in " + args.frames)
+        sys.exit("compose: no frame_*.png or frame_*.jpg in " + args.frames)
     n_frames = len(frames)
     duration = n_frames / float(args.fps)
-    pattern = os.path.join(args.frames, "frame_%04d.png")
+    ext = os.path.splitext(frames[0])[1]
+    pattern = os.path.join(args.frames, "frame_%04d" + ext)
 
     fade = (duration - args.fade_out, args.fade_out) if args.fade_out > 0 else (0.0, 0.0)
     chain = filter_chain(args.contrast, args.saturation, args.brightness,
@@ -80,7 +88,9 @@ def main() -> None:
     cmd += ["-filter_complex", "[0:v]%s[v]" % chain, "-map", "[v]"]
     if args.audio:
         cmd += ["-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf),
+    if args.threads:
+        cmd += ["-threads", str(args.threads)]
+    cmd += ["-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
             "-pix_fmt", "yuv420p", "-r", str(args.fps),
             "-movflags", "+faststart", args.out]
     run(cmd)
@@ -91,7 +101,7 @@ def main() -> None:
     if args.cover is not None:
         idx = min(max(int(args.cover * args.fps), 1), n_frames)
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-             "-i", os.path.join(args.frames, "frame_%04d.png" % idx),
+             "-i", os.path.join(args.frames, "frame_%04d%s" % (idx, ext)),
              "-frames:v", "1", args.cover_out])
         print("cover -> %s" % args.cover_out)
 

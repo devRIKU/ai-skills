@@ -14,8 +14,11 @@ keyframe curve, and every change lands on a beat.
   (Reference reel: *"Love Me Not | 3D Typography Edit"*, @hrq.aep1.)
 - **Blockworld edit** — a voxel landscape with a block-built character, a low
   warm sun, and a camera that sweeps from a wide establishing shot to a
-  close-up on the face. (Reference reel: *"From the start | Minecraft Blender
-  Edit"*, @puffinontt.)
+  close-up on the face. (Reference reels: *"From the start | Minecraft Blender
+  Edit"* and *"Snowman by Sia | Minecraft Blender edit"*, @puffinontt.)
+- **Blockworld, winter** — the same scene in snow: white terrain, falling
+  snow, a blocky snowman, a cold sky and a warm low sun
+  (`config/minecraft_winter_preset.json`).
 
 Everything here is headless: no GUI, no After Effects, no manual keyframing.
 Python writes a Blender scene, Blender renders PNG frames, ffmpeg composes
@@ -27,6 +30,7 @@ them with the song.
   edit is 3D text or blocky Minecraft-style animation.
 - They ask for a kinetic typography lyric reel, a 3D type poster animation,
   a Minecraft-style render, or "lyrics popping on the beat".
+- They want a seasonal/Christmas Minecraft edit — use the winter preset.
 - They have a song and want a 6-15 s vertical edit out of it.
 
 Not for this skill: burning lyrics onto live footage (use a lyric-overlay
@@ -66,6 +70,15 @@ good for checking timing before a real render):
 ```bash
 python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
     --style typography --no-blender --out reel.mp4
+```
+
+**On a small VM** (1-2 vCPU, 2 GB, no GPU) add `--lite`: half-res JPEG frames,
+8 samples, no motion blur, fast encode, upscaled to 1080x1920 at the end.
+The whole pipeline then runs in ~5 seconds without Blender:
+
+```bash
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style typography --no-blender --lite --out reel.mp4
 ```
 
 ### Stage 1 — beat grid
@@ -165,6 +178,9 @@ Both presets are plain JSON — change numbers, re-run stage 3, re-render.
 | Bigger terrain | `grid` 18 → 28, `height_max` 5 → 8 |
 | Different world | `seed` (integer — a new landscape every time) |
 | Longer day / warmer sun | `sun_energy` 4 → 7, `sun_color` warmer |
+| Snow | use `config/minecraft_winter_preset.json`; `snow_count` 0 → 120 |
+| A snowman | `"snowman": true`, position in `snowman_at` |
+| Force a render engine | `"engine": "BLENDER_WORKBENCH"` or `"CYCLES"` |
 
 ## Quality bar — check before delivering
 
@@ -175,6 +191,7 @@ Both presets are plain JSON — change numbers, re-run stage 3, re-render.
 - [ ] The camera never stops moving — a static frame reads as a screenshot.
 - [ ] The first frame is readable as a cover (export `--cover`).
 - [ ] Length is 6-15 s unless the user asked otherwise.
+- [ ] On a small VM the reel was built with `--lite` (full preset only if the machine can take it).
 
 ## Failure modes and fixes
 
@@ -197,6 +214,7 @@ requirements.txt                  numpy, pillow (ffmpeg + Blender are external)
 config/
   typography_preset.json          the type look
   minecraft_preset.json           the blockworld look
+  minecraft_winter_preset.json    snow, snowman, cold sky — the Christmas edit
 scripts/
   analyze_audio.py                beat grid + onsets (numpy only)
   plan_timeline.py                lyrics + beats -> word timeline
@@ -216,6 +234,7 @@ references/
   beat_sync.md                    timing rules that make it feel musical
   ffmpeg_recipes.md               compose recipes and one-off commands
   instagram_specs.md              what the platform wants
+  small_vm.md                     the 1-vCPU playbook, with measured timings
 examples/
   lyrics.txt                      sample lyric sheet (stamped)
   timeline_example.json           a real timeline.json output
@@ -237,3 +256,4 @@ assets/
 - Timing feels off → `references/beat_sync.md`.
 - Export / platform questions → `references/ffmpeg_recipes.md` and
   `references/instagram_specs.md`.
+- Slow machine, no GPU, or a render that will not start → `references/small_vm.md`.
