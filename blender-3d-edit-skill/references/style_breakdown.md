@@ -77,6 +77,42 @@ The snow is 120 tiny emissive cubes, each on a straight keyed fall — cheap
 geometry, and the camera move does the rest. Change `snow_count` for heavier
 or lighter snow; `snowman_at` moves the snowman.
 
+## Reference 4 — the pastel storybook world (attached clip, 29.7 s, 1154x654)
+
+A hand-built 3D world in pastel pink, teal and gold: velvet curtains, an
+ornate frame, a tiny city, clouds, hot-air balloons, a gold cherub archer, a
+sealed envelope with a heart stamp — and **gold serif words floating in the
+scene** ("SOULMATE", "'BOUT SOME NEW", "WISH", "AT LEAST", "TALK", "HEART").
+A single **red thread** runs through every shot, tying the frames together.
+The camera flies forward the whole time; the words change on the beat.
+
+| Element | The choice | Where it lives here |
+|---|---|---|
+| Sky | Two-colour gradient (teal up, pink down) | `sky_top`, `sky_bottom`, world ColorRamp |
+| Set | Clouds, sun sphere, thread, hearts, balloons | `build_dreamscape_scene.py` |
+| Type | Gold serif, extruded, beveled, popping in | `palette`, `font_kind: "serif"`, `extrude` |
+| Camera | Continuous forward flight with a sway | `cam_from`, `cam_to`, `cam_z` |
+| Mood | Soft, warm, dreamy; few hard edges | `cloud_color`, `ground_color` |
+
+Run it with `--style dreamscape`. Details: `references/dreamscape.md`.
+
+## Reference 5 — the Minecraft in-game edit (attached clip, 23.2 s, 1156x642)
+
+The blockworld, but *inside the game*: a first-person view walking a snow
+biome at night, the real HUD on screen (hearts, hunger, hotbar, crosshair),
+two blocky characters in the snow, and the lyric in a **blocky pixel font
+with a 3D slab** ("BABY", "CAUSE", "LEAVING", "HOME").
+
+| Element | The choice | Where it lives here |
+|---|---|---|
+| Camera | First-person walk, eye height, slight bob | `"camera": "walk"`, `eye_height` |
+| HUD | Hearts, hunger, hotbar, crosshair | `scripts/overlay_hud.py` + `hud` block |
+| Type | 5x7 pixel font, slab extrusion | `scripts/pixelfont.py` |
+| World | Snow at night, falling snow | `sky`, `sun_energy`, `snow_count` |
+| Cast | Two extra block characters | `characters` list |
+
+Run it with `--style mcgameplay`. Details: `references/mcgameplay.md`.
+
 ## The shared grammar
 
 1. **Vertical, 1080x1920, 30 fps.** Native Reels spec.

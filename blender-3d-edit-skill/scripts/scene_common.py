@@ -19,6 +19,39 @@ CFG = json.loads(r"""__CFG_JSON__""")
 TIMELINE = json.loads(r"""__TIMELINE_JSON__""")
 
 
+FONTS = {
+    "sans": [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "C:/Windows/Fonts/arialbd.ttf",
+    ],
+    "serif": [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+        "C:/Windows/Fonts/georgiab.ttf",
+    ],
+}
+
+
+def pick_font(cfg):
+    """cfg["font_path"] if set, else the first installed candidate for cfg["font_kind"]."""
+    cands = []
+    if cfg.get("font_path"):
+        cands.append(cfg["font_path"])
+    cands += FONTS.get(cfg.get("font_kind", "sans"), FONTS["sans"])
+    for c in cands:
+        if os.path.exists(c):
+            try:
+                return bpy.data.fonts.load(c)
+            except Exception:
+                pass
+    return None
+
+
 def setup_scene(cfg):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene

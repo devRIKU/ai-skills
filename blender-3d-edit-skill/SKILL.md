@@ -1,11 +1,11 @@
 ---
 name: blender-3d-edit-skill
-description: Build 9:16 short-form "3D edit" reels the way Blender editors make them — extruded 3D kinetic typography synced word-by-word to a song (the "3D Typography Edit" look) and blocky Minecraft-style animated scenes with a sweeping camera (the "Minecraft Blender Edit" look) — rendered headless in Blender and finished with ffmpeg. Use whenever the user asks for a 3D typography edit, kinetic type lyric reel, Minecraft-style animation, a Blender-rendered reel, "a video like this Instagram reel" with 3D text or blocky worlds, or an edit whose lyrics pop in on the beat.
+description: Build short-form "3D edit" reels the way Blender editors make them — extruded 3D kinetic typography synced word-by-word to a song, blocky Minecraft-style blockworld scenes with a sweeping camera (and a winter/snowman variant), a pastel storybook 3D world with gold serif type, and a Minecraft in-game look with HUD and pixel-font lyrics — rendered headless in Blender and finished with ffmpeg. Ask the user what they want first (look, song, lyrics, aspect, small-VM mode), then run the pipeline. Use whenever the user asks for a 3D typography edit, kinetic type lyric reel, Minecraft-style animation, Blender-rendered reel, "a video like this reel" with 3D text or blocky worlds, or an edit whose lyrics pop in on the beat.
 ---
 
 # Blender 3D Edit Skill
 
-Two looks, one pipeline. Both are short vertical reels where the *render* is
+Five looks, one pipeline. All of them are short reels where the *render* is
 the edit: the type or the world is built in 3D, the camera moves on a
 keyframe curve, and every change lands on a beat.
 
@@ -19,6 +19,13 @@ keyframe curve, and every change lands on a beat.
 - **Blockworld, winter** — the same scene in snow: white terrain, falling
   snow, a blocky snowman, a cold sky and a warm low sun
   (`config/minecraft_winter_preset.json`).
+- **Dreamscape** — a pastel storybook 3D world: gradient sky, clouds, a red
+  thread, hearts and balloons, gold serif words popping in while the camera
+  flies forward. 16:9. (`--style dreamscape`)
+- **MC gameplay** — the blockworld seen from inside the game: first-person
+  walk through a snow biome at night, the real HUD (hearts, hunger, hotbar,
+  crosshair), two block characters, and the lyric in a blocky pixel font.
+  16:9. (`--style mcgameplay`)
 
 Everything here is headless: no GUI, no After Effects, no manual keyframing.
 Python writes a Blender scene, Blender renders PNG frames, ffmpeg composes
@@ -36,17 +43,53 @@ them with the song.
 Not for this skill: burning lyrics onto live footage (use a lyric-overlay
 approach), or a plain subtitle pass.
 
+## Step 0 — ask before you build
+
+Never guess the brief. Ask the questions in **one** turn (use the `clarify`
+tool, or run `python scripts/intake.py` in a terminal), then build.
+
+| # | Question | Why it matters | Default if unanswered |
+|---|---|---|---|
+| 1 | **Which look?** typography · blockworld · blockworld winter · dreamscape · mcgameplay | picks the builder and the preset | typography |
+| 2 | **Aspect** — 9:16 (Reels/Shorts) or 16:9 (YouTube)? | dreamscape and mcgameplay are 16:9 looks; the rest are 9:16 | 9:16, or 16:9 for the two 16:9 styles |
+| 3 | **Song file** — path to the audio? | everything syncs to it | `assets/sample_audio.wav` |
+| 4 | **Lyrics** — paste the lines, or a `.txt` path | drives every word on screen | `examples/lyrics.txt` |
+| 5 | **Language of the words** (Latin, Devanagari, Bengali…) | non-Latin needs a font: `font_path` | the script of the lyrics |
+| 6 | **Small VM / slow machine?** | turns on `--lite` | no, unless the user says it is slow |
+
+Ask once, in one message, with short options — do not drip-feed. If the
+user already answered some of these in their message, skip those and ask the
+rest. If they answer nothing, take every default above and say so in one
+line.
+
+`scripts/intake.py` asks the same six and writes `brief.json` plus the exact
+`make_reel` command:
+
+```bash
+python scripts/intake.py
+```
+
 ## What you need from the user
 
 | Input | Notes |
 |---|---|
 | **Song** (`.mp3`/`.wav`/`.m4a`) | The audio to sync to. Ask for the exact file. |
 | **Lyric lines** (plain text) | One line per beat-group; `[mm:ss.xx]` stamps optional — unstamped lines snap to the beat grid. |
-| **Style** | `typography` or `blockworld`. |
-| **Length** | If not given, cut to 8-12 s (about 4-6 lyric lines). |
+| **Style** | `typography` · `blockworld` · `blockworld` + winter preset · `dreamscape` · `mcgameplay` |
+| **Aspect** | 9:16 or 16:9 — decides width/height in the preset. |
 
-Ask for these once, together, then build. Do not stall on styling details —
-the presets already carry a good look, and tuning them is one JSON edit.
+## The five styles at a glance
+
+| Style | `--style` | Preset | Default size | Builder |
+|---|---|---|---|---|
+| 3D typography | `typography` | `typography_preset.json` | 1080x1920 | `build_typography_scene.py` |
+| Blockworld | `blockworld` | `minecraft_preset.json` | 1080x1920 | `build_blockworld_scene.py` |
+| Blockworld winter | `blockworld` + `--config config/minecraft_winter_preset.json` | `minecraft_winter_preset.json` | 1080x1920 | same |
+| Dreamscape | `dreamscape` | `dreamscape_preset.json` | 1920x1080 | `build_dreamscape_scene.py` |
+| MC gameplay | `mcgameplay` | `mcgameplay_preset.json` | 1920x1080 | `build_blockworld_scene.py` + `overlay_hud.py` |
+
+Only `typography` has a 2D fallback (`--no-blender`); the other four need
+Blender.
 
 ## The pipeline
 
@@ -181,6 +224,12 @@ Both presets are plain JSON — change numbers, re-run stage 3, re-render.
 | Snow | use `config/minecraft_winter_preset.json`; `snow_count` 0 → 120 |
 | A snowman | `"snowman": true`, position in `snowman_at` |
 | Force a render engine | `"engine": "BLENDER_WORKBENCH"` or `"CYCLES"` |
+| Dreamscape sky colours | `sky_top`, `sky_bottom` (world gradient) |
+| Dreamscape more clouds / hearts / balloons | `cloud_count`, `hearts`, `balloons` |
+| Dreamscape gold look | `metallic` 0.9, `roughness` 0.22, `sun_energy` |
+| MC gameplay HUD | `hud.hearts`, `hud.slot`, `hud.crosshair` |
+| MC gameplay lyric size / spot | `lyrics_style.size`, `lyrics_style.x`, `lyrics_style.y` |
+| MC gameplay night vs day | `sky`, `sun_energy`, `sun_color` |
 
 ## Quality bar — check before delivering
 
@@ -215,11 +264,17 @@ config/
   typography_preset.json          the type look
   minecraft_preset.json           the blockworld look
   minecraft_winter_preset.json    snow, snowman, cold sky — the Christmas edit
+  dreamscape_preset.json          pastel storybook world, gold serif type (16:9)
+  mcgameplay_preset.json          Minecraft in-game: walk camera, HUD, pixel lyrics (16:9)
 scripts/
   analyze_audio.py                beat grid + onsets (numpy only)
   plan_timeline.py                lyrics + beats -> word timeline
   build_typography_scene.py       emits the 3D type scene.py
-  build_blockworld_scene.py       emits the voxel scene.py
+  build_blockworld_scene.py       emits the voxel scene.py (sweep or walk camera, 1+ characters)
+  build_dreamscape_scene.py       emits the pastel storybook scene.py
+  overlay_hud.py                  burns the Minecraft HUD + pixel lyric onto the frames
+  pixelfont.py                    the 5x7 bitmap font used for the pixel lyric
+  intake.py                       asks the six intake questions, writes brief.json
   scene_common.py                 the shared bpy preamble both builders emit
   fake3d_preview.py               2D fallback renderer (no Blender needed)
   compose.py                      frames + audio -> reel.mp4
@@ -235,6 +290,8 @@ references/
   ffmpeg_recipes.md               compose recipes and one-off commands
   instagram_specs.md              what the platform wants
   small_vm.md                     the 1-vCPU playbook, with measured timings
+  dreamscape.md                   the pastel storybook look, part by part
+  mcgameplay.md                   the in-game look: walk camera, HUD, pixel font
 examples/
   lyrics.txt                      sample lyric sheet (stamped)
   timeline_example.json           a real timeline.json output
@@ -244,6 +301,7 @@ assets/
   sample_audio.wav                6 s 120 BPM test track (royalty-free)
   sample_beats.csv                beat grid for it
   sample_frame.png                a real frame from the preview render
+  sample_hud_frame.png            a 1920x1080 frame with the MC HUD + pixel lyric
   preview.mp4                     6 s preview of the typography look
 ```
 
@@ -257,3 +315,4 @@ assets/
 - Export / platform questions → `references/ffmpeg_recipes.md` and
   `references/instagram_specs.md`.
 - Slow machine, no GPU, or a render that will not start → `references/small_vm.md`.
+- Dreamscape look → `references/dreamscape.md`; MC gameplay look → `references/mcgameplay.md`.

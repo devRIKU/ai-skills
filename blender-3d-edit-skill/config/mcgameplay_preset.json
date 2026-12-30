@@ -1,0 +1,128 @@
+{
+  "style": "mcgameplay",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "seed": 11,
+  "grid": 24,
+  "block": 1.0,
+  "height_min": 1,
+  "height_max": 3,
+  "noise_freq": 0.1,
+  "grass": [
+    0.78,
+    0.83,
+    0.92
+  ],
+  "stone": [
+    0.42,
+    0.47,
+    0.58
+  ],
+  "snow": [
+    0.93,
+    0.95,
+    0.99
+  ],
+  "sky": [
+    0.06,
+    0.09,
+    0.16
+  ],
+  "sky_strength": 0.8,
+  "sun_color": [
+    0.55,
+    0.65,
+    0.95
+  ],
+  "sun_energy": 0.7,
+  "skin": [
+    0.8,
+    0.6,
+    0.45
+  ],
+  "shirt": [
+    0.15,
+    0.45,
+    0.85
+  ],
+  "pants": [
+    0.16,
+    0.18,
+    0.25
+  ],
+  "camera": "walk",
+  "eye_height": 1.6,
+  "walk_from": -9.0,
+  "walk_to": 5.0,
+  "snow_count": 160,
+  "characters": [
+    {
+      "at": [
+        1.6,
+        2.6
+      ],
+      "shirt": [
+        0.8,
+        0.2,
+        0.2
+      ],
+      "pants": [
+        0.16,
+        0.18,
+        0.25
+      ],
+      "skin": [
+        0.8,
+        0.6,
+        0.45
+      ]
+    },
+    {
+      "at": [
+        -1.4,
+        3.4
+      ],
+      "shirt": [
+        0.1,
+        0.55,
+        0.6
+      ],
+      "pants": [
+        0.16,
+        0.18,
+        0.25
+      ],
+      "skin": [
+        0.8,
+        0.6,
+        0.45
+      ]
+    }
+  ],
+  "lens": 24,
+  "samples": 16,
+  "motion_blur": false,
+  "hud": {
+    "hearts": 3,
+    "hunger": 10,
+    "hotbar_slots": 9,
+    "slot": 0,
+    "crosshair": true
+  },
+  "lyrics_style": {
+    "size": 0.085,
+    "x": 0.6,
+    "y": 0.72,
+    "color": [
+      0.86,
+      0.89,
+      0.96
+    ],
+    "shadow": [
+      0.1,
+      0.13,
+      0.22
+    ]
+  }
+}

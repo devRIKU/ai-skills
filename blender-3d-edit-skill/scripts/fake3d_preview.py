@@ -25,13 +25,22 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT_PATH = ""
-FONT_CANDIDATES = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    "C:/Windows/Fonts/arialbd.ttf",
-]
+FONT_CANDIDATES = {
+    "sans": [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "C:/Windows/Fonts/arialbd.ttf",
+    ],
+    "serif": [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+        "C:/Windows/Fonts/georgiab.ttf",
+    ],
+}
 
 SPRITE_SCALE = 1.25        # sprites are drawn at the biggest pop scale, then shrunk
 
@@ -40,7 +49,7 @@ def find_font(cfg: dict) -> str:
     p = cfg.get("font_path") or ""
     if p and os.path.exists(p):
         return p
-    for c in FONT_CANDIDATES:
+    for c in FONT_CANDIDATES.get(cfg.get("font_kind", "sans"), FONT_CANDIDATES["sans"]):
         if os.path.exists(c):
             return c
     sys.exit("fake3d_preview: no bold font found — set \"font_path\" in the preset")

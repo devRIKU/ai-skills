@@ -1,0 +1,92 @@
+{
+  "style": "dreamscape",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "seed": 3,
+  "lens": 35,
+  "cam_from": -14.0,
+  "cam_to": 4.0,
+  "cam_z": 2.4,
+  "sky_top": [
+    0.42,
+    0.74,
+    0.86
+  ],
+  "sky_bottom": [
+    1.0,
+    0.8,
+    0.78
+  ],
+  "sky_strength": 1.0,
+  "ground_color": [
+    0.97,
+    0.9,
+    0.86
+  ],
+  "cloud_color": [
+    1.0,
+    0.97,
+    0.95
+  ],
+  "cloud_count": 26,
+  "sun_color": [
+    1.0,
+    0.86,
+    0.6
+  ],
+  "sun_energy": 3.0,
+  "fill_energy": 500.0,
+  "thread_color": [
+    0.9,
+    0.05,
+    0.15
+  ],
+  "thread_depth": 0.035,
+  "heart_color": [
+    0.92,
+    0.1,
+    0.2
+  ],
+  "hearts": 5,
+  "balloon_color": [
+    0.98,
+    0.45,
+    0.45
+  ],
+  "balloons": 4,
+  "text_size": 1.0,
+  "extrude": 0.09,
+  "bevel": 0.015,
+  "text_case": "upper",
+  "font_kind": "serif",
+  "font_path": "",
+  "metallic": 0.9,
+  "roughness": 0.22,
+  "emission": 0.0,
+  "palette": [
+    [
+      0.95,
+      0.72,
+      0.25
+    ],
+    [
+      0.99,
+      0.94,
+      0.82
+    ],
+    [
+      0.95,
+      0.72,
+      0.25
+    ]
+  ],
+  "word_dist": 5.0,
+  "samples": 24,
+  "motion_blur": true,
+  "bg": [
+    0.98,
+    0.86,
+    0.84
+  ]
+}

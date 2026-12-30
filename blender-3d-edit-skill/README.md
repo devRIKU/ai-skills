@@ -5,11 +5,17 @@ A skill for AI agents: turn a song + a few lyric lines into a 9:16
 popping in on the beat) or a **Minecraft-style blockworld** with a sweeping
 camera — rendered headless in Blender and finished with ffmpeg.
 
-Built from three Instagram reels:
+Built from five reference clips:
 
 - *"Love Me Not | 3D Typography Edit"* — @hrq.aep1
 - *"From the start | Minecraft Blender Edit"* — @puffinontt
 - *"Snowman by Sia | Minecraft Blender edit"* — @puffinontt (winter preset)
+- a pastel storybook 3D world with gold serif type (attached clip)
+- a Minecraft in-game edit with HUD and pixel lyrics (attached clip)
+
+Five looks: `typography`, `blockworld` (+ winter preset), `dreamscape`,
+`mcgameplay`. Ask first — `scripts/intake.py` asks the six questions and
+writes `brief.json` plus the command.
 
 ## Quick start
 
@@ -36,6 +42,17 @@ python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
 # winter / Christmas blockworld
 python scripts/make_reel.py --audio snowman.mp3 --lyrics lyrics.txt \
     --style blockworld --config config/minecraft_winter_preset.json --out winter.mp4
+
+# pastel storybook world, gold serif type (16:9)
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style dreamscape --out reel.mp4
+
+# Minecraft in-game look: walk camera, HUD, pixel lyrics (16:9)
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style mcgameplay --out reel.mp4
+
+# ask the questions first
+python scripts/intake.py
 ```
 
 A lyric file is just lines; `[mm:ss.xx]` stamps are optional:
@@ -75,10 +92,16 @@ analyze_audio.py  ->  plan_timeline.py  ->  build_*_scene.py  ->  blender  ->  c
 | `config/typography_preset.json` | the type look (extrude, metal, camera) |
 | `config/minecraft_preset.json` | the blockworld look (seed, grid, sun) |
 | `config/minecraft_winter_preset.json` | snow, snowman, cold sky |
+| `config/dreamscape_preset.json` | pastel world, gold serif type (16:9) |
+| `config/mcgameplay_preset.json` | walk camera, HUD, pixel lyrics (16:9) |
 | `scripts/analyze_audio.py` | beat grid + onsets |
 | `scripts/plan_timeline.py` | lyrics + beats → word timeline |
 | `scripts/build_typography_scene.py` | emits the 3D type `scene.py` |
 | `scripts/build_blockworld_scene.py` | emits the voxel `scene.py` |
+| `scripts/build_dreamscape_scene.py` | emits the pastel storybook `scene.py` |
+| `scripts/overlay_hud.py` | burns the Minecraft HUD + pixel lyric onto frames |
+| `scripts/pixelfont.py` | the 5x7 bitmap font |
+| `scripts/intake.py` | the ask-first questionnaire → brief.json |
 | `scripts/scene_common.py` | shared bpy preamble for both builders |
 | `scripts/fake3d_preview.py` | 2D fallback renderer, no Blender needed |
 | `scripts/compose.py` | frames + audio → `reel.mp4` |

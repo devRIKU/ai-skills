@@ -5,8 +5,10 @@ make_reel.py — one command: song + lyrics -> finished 9:16 reel.
     python make_reel.py --audio song.mp3 --lyrics lyrics.txt \
         --style typography --out reel.mp4
 
-    python make_reel.py --audio song.mp3 --lyrics lyrics.txt \
-        --style blockworld --out reel.mp4 --config config/minecraft_preset.json
+    --style typography   extruded 3D kinetic type, dark studio (9:16)
+    --style blockworld   voxel world + sweeping camera (9:16)
+    --style dreamscape   pastel storybook world, gold serif type (16:9)
+    --style mcgameplay   Minecraft first-person snow scene + HUD + pixel lyrics (16:9)
 
 Stages (each is also runnable on its own):
     analyze_audio.py -> plan_timeline.py -> build_*_scene.py -> blender ->
@@ -58,7 +60,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Song + lyrics -> 9:16 3D edit reel")
     ap.add_argument("--audio", required=True)
     ap.add_argument("--lyrics", required=True)
-    ap.add_argument("--style", choices=["typography", "blockworld"], default="typography")
+    ap.add_argument("--style",
+                    choices=["typography", "blockworld", "dreamscape", "mcgameplay"],
+                    default="typography")
     ap.add_argument("--out", default="reel.mp4")
     ap.add_argument("--config", default="",
                     help="preset JSON; defaults to config/<style>_preset.json")
@@ -71,12 +75,26 @@ def main() -> None:
                     help="timestamp (s) for a cover still")
     args = ap.parse_args()
 
-    cfg = args.config or os.path.join(
-        HERE, "..", "config",
-        "typography_preset.json" if args.style == "typography" else "minecraft_preset.json")
+    PRESETS = {
+        "typography": "typography_preset.json",
+        "blockworld": "minecraft_preset.json",
+        "dreamscape": "dreamscape_preset.json",
+        "mcgameplay": "mcgameplay_preset.json",
+    }
+    BUILDERS = {
+        "typography": "build_typography_scene.py",
+        "blockworld": "build_blockworld_scene.py",
+        "dreamscape": "build_dreamscape_scene.py",
+        "mcgameplay": "build_blockworld_scene.py",
+    }
+    cfg = args.config or os.path.join(HERE, "..", "config", PRESETS[args.style])
     wd = os.path.abspath(args.workdir)
     frames = os.path.join(wd, "frames")
     os.makedirs(wd, exist_ok=True)
+
+    with open(cfg) as fh:
+        cfg_data = json.load(fh)
+    width, height = int(cfg_data.get("width", 1080)), int(cfg_data.get("height", 1920))
 
     if args.lite:
         with open(cfg) as fh:
@@ -107,15 +125,14 @@ def main() -> None:
          "--beats", beats, "--out", timeline])
 
     step("3/6 scene script")
-    builder = "build_typography_scene.py" if args.style == "typography" else "build_blockworld_scene.py"
-    run([py, os.path.join(HERE, builder), "--timeline", timeline,
+    run([py, os.path.join(HERE, BUILDERS[args.style]), "--timeline", timeline,
          "--config", cfg, "--out", scene, "--frames-dir", frames])
 
     step("4/6 render")
     blender = shutil.which("blender")
     if args.no_blender:
-        if args.style != "typography":
-            sys.exit("make_reel: --no-blender only supports --style typography")
+        if args.style not in ("typography", "dreamscape"):
+            sys.exit("make_reel: --no-blender supports --style typography and dreamscape")
         run([py, os.path.join(HERE, "fake3d_preview.py"), "--timeline", timeline,
              "--config", cfg, "--out", frames])
     elif blender:
@@ -124,18 +141,24 @@ def main() -> None:
         sys.exit("make_reel: blender not found on PATH.\n"
                  "  Install Blender 4.x, or re-run with --no-blender for the 2D preview.")
 
+    if args.style == "mcgameplay":
+        step("4b/6 hud + pixel lyrics")
+        run([py, os.path.join(HERE, "overlay_hud.py"), "--frames", frames,
+             "--timeline", timeline, "--config", cfg])
+
     step("5/6 compose")
     cmd = [py, os.path.join(HERE, "compose.py"), "--frames", frames,
            "--audio", args.audio, "--out", args.out]
     if args.lite:
-        cmd += ["--size", "1080x1920", "--preset", "veryfast", "--crf", "22",
+        cmd += ["--size", "%dx%d" % (width, height), "--preset", "veryfast", "--crf", "22",
                 "--grain", "0", "--threads", "2"]
     if args.cover is not None:
         cmd += ["--cover", str(args.cover), "--cover-out", os.path.join(wd, "cover.png")]
     run(cmd)
 
     step("6/6 check")
-    run([py, os.path.join(HERE, "check_reel.py"), args.out])
+    run([py, os.path.join(HERE, "check_reel.py"), args.out,
+         "--width", str(width), "--height", str(height)])
 
     print("\nreel ready: %s" % os.path.abspath(args.out))
 

@@ -28,9 +28,7 @@ def main():
     fps = int(cfg["fps"])
     total = int(math.ceil(tl["duration"] * fps))
 
-    font = None
-    if cfg.get("font_path") and os.path.exists(cfg["font_path"]):
-        font = bpy.data.fonts.load(cfg["font_path"])
+    font = pick_font(cfg)
 
     palette = cfg["palette"]
     mats = [
@@ -65,7 +63,12 @@ def main():
               (0.55, 0.68, 1.0))
 
     # how wide the frame is at the words' distance -> shrink long words to fit
-    vis_w = 2.0 * cfg["cam_dist"] * (18.0 / cfg["lens"]) * (cfg["width"] / float(cfg["height"]))
+    # (sensor_fit AUTO puts the 36 mm sensor on the LONGER side)
+    vis_long = 2.0 * cfg["cam_dist"] * (18.0 / cfg["lens"])
+    if cfg["width"] >= cfg["height"]:
+        vis_w = vis_long
+    else:
+        vis_w = vis_long * (cfg["width"] / float(cfg["height"]))
     max_w = vis_w * 0.86
 
     for i, w in enumerate(tl["words"]):

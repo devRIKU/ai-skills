@@ -99,33 +99,49 @@ def main():
             ob.location = ((i - half) * block, (j - half) * block, h * block / 2.0)
             ob.scale = (block, block, h * block)
 
-    # the character, standing on the centre column
-    hz = height_at(grid // 2, grid // 2) * block
-    root = bpy.data.objects.new("hero", None)
-    bpy.context.collection.objects.link(root)
-    root.location = (0.0, 0.0, hz)
+    # characters: the hero on the centre column, plus any extras in cfg["characters"]
+    def build_hero(tag, hx, hy, shirt_c, pants_c, skin_c):
+        ci = min(max(int(round(hx / block + half)), 0), grid - 1)
+        cj = min(max(int(round(hy / block + half)), 0), grid - 1)
+        root = bpy.data.objects.new("hero_" + tag, None)
+        bpy.context.collection.objects.link(root)
+        root.location = (hx, hy, height_at(ci, cj) * block)
+        m_skin = make_material("skin_" + tag, skin_c, 0.0, 0.85)
+        m_shirt = make_material("shirt_" + tag, shirt_c, 0.0, 0.85)
+        m_pants = make_material("pants_" + tag, pants_c, 0.0, 0.85)
+        box(tag + "_head", (0.5, 0.5, 0.5), (0.0, 0.0, 1.60), m_skin, root)
+        box(tag + "_torso", (0.5, 0.28, 0.7), (0.0, 0.0, 1.00), m_shirt, root)
+        a_l = box(tag + "_arm_l", (0.16, 0.16, 0.62), (-0.33, 0.0, 1.00), m_shirt, root)
+        a_r = box(tag + "_arm_r", (0.16, 0.16, 0.62), (0.33, 0.0, 1.00), m_shirt, root)
+        l_l = box(tag + "_leg_l", (0.18, 0.18, 0.60), (-0.13, 0.0, 0.35), m_pants, root)
+        l_r = box(tag + "_leg_r", (0.18, 0.18, 0.60), (0.13, 0.0, 0.35), m_pants, root)
+        return {"root": root, "arms": (a_l, a_r), "legs": (l_l, l_r), "z": root.location[2]}
 
-    skin = make_material("skin", cfg.get("skin", [0.80, 0.60, 0.45]), 0.0, 0.85)
-    shirt = make_material("shirt", cfg.get("shirt", [0.15, 0.45, 0.85]), 0.0, 0.85)
-    pants = make_material("pants", cfg.get("pants", [0.16, 0.18, 0.25]), 0.0, 0.85)
-
-    box("head", (0.5, 0.5, 0.5), (0.0, 0.0, 1.60), skin, root)
-    box("torso", (0.5, 0.28, 0.7), (0.0, 0.0, 1.00), shirt, root)
-    arm_l = box("arm_l", (0.16, 0.16, 0.62), (-0.33, 0.0, 1.00), shirt, root)
-    arm_r = box("arm_r", (0.16, 0.16, 0.62), (0.33, 0.0, 1.00), shirt, root)
-    leg_l = box("leg_l", (0.18, 0.18, 0.60), (-0.13, 0.0, 0.35), pants, root)
-    leg_r = box("leg_r", (0.18, 0.18, 0.60), (0.13, 0.0, 0.35), pants, root)
+    heroes = [build_hero("a", 0.0, 0.0,
+                         cfg.get("shirt", [0.15, 0.45, 0.85]),
+                         cfg.get("pants", [0.16, 0.18, 0.25]),
+                         cfg.get("skin", [0.80, 0.60, 0.45]))]
+    for k, ch in enumerate(cfg.get("characters", [])):
+        at = ch.get("at", [2.0 + k * 1.5, 0.0])
+        heroes.append(build_hero("b%d" % k, at[0], at[1],
+                                 ch.get("shirt", [0.80, 0.20, 0.20]),
+                                 ch.get("pants", [0.16, 0.18, 0.25]),
+                                 ch.get("skin", [0.80, 0.60, 0.45])))
+    hz = heroes[0]["z"]
 
     # idle bob + arm swing, keyed every few frames
     step = max(2, total // 24)
     for f in range(1, total + 2, step):
         t = f / float(fps)
-        root.location = (0.0, 0.0, hz + 0.04 * math.sin(t * 4.0))
-        root.keyframe_insert(data_path="location", frame=f)
         swing = math.radians(26.0 * math.sin(t * 4.0))
-        for ob, sgn in ((arm_l, 1.0), (arm_r, -1.0), (leg_l, -1.0), (leg_r, 1.0)):
-            ob.rotation_euler = (sgn * swing, 0.0, 0.0)
-            ob.keyframe_insert(data_path="rotation_euler", frame=f)
+        for h in heroes:
+            h["root"].location = (h["root"].location[0], h["root"].location[1],
+                                  h["z"] + 0.04 * math.sin(t * 4.0))
+            h["root"].keyframe_insert(data_path="location", frame=f)
+            for ob, sgn in ((h["arms"][0], 1.0), (h["arms"][1], -1.0),
+                            (h["legs"][0], -1.0), (h["legs"][1], 1.0)):
+                ob.rotation_euler = (sgn * swing, 0.0, 0.0)
+                ob.keyframe_insert(data_path="rotation_euler", frame=f)
 
     # winter: falling snow (tiny emissive cubes on a dense linear key)
     n_snow = int(cfg.get("snow_count", 0))
@@ -177,20 +193,36 @@ def main():
     bpy.context.collection.objects.link(sun)
     sun.rotation_euler = (math.radians(58), 0.0, math.radians(35))
 
-    # camera: wide establishing -> low push -> orbit -> close on the face
+    # camera: "sweep" = wide establishing -> push -> orbit -> close-up
+    #         "walk"  = first-person walk through the terrain (gameplay look)
     cam = add_camera(cfg.get("lens", 28), (0.0, -10.0, hz + 5.0), (math.radians(80), 0.0, 0.0))
-    path = [
-        (0.00, (-10.0, -12.0, 6.5), (0.0, 0.0, 1.4)),
-        (0.35, (-4.5, -7.5, 3.0), (0.0, 0.0, 1.3)),
-        (0.70, (3.5, -5.0, 2.0), (0.0, 0.0, 1.2)),
-        (1.00, (0.5, -2.6, 1.7), (0.0, 0.0, 1.55)),
-    ]
-    for u, pos, tgt in path:
-        f = 1 + int(u * (total - 1))
-        cam.location = (pos[0], pos[1], pos[2] + hz)
-        look_at(cam, (tgt[0], tgt[1], tgt[2] + hz))
-        cam.keyframe_insert(data_path="location", frame=f)
-        cam.keyframe_insert(data_path="rotation_euler", frame=f)
+    if cfg.get("camera") == "walk":
+        eye = float(cfg.get("eye_height", 1.6))
+        y0, y1 = cfg.get("walk_from", -9.0), cfg.get("walk_to", 4.0)
+        steps = max(4, total // 8)
+        for k in range(steps + 1):
+            u = k / float(steps)
+            f = 1 + int(u * (total - 1))
+            cam.location = (0.25 * math.sin(u * 6.283),
+                            y0 + (y1 - y0) * u,
+                            hz + eye + 0.04 * math.sin(u * 24.0))
+            cam.rotation_euler = (math.radians(88.0), 0.0,
+                                  math.radians(2.0 * math.sin(u * 6.283)))
+            cam.keyframe_insert(data_path="location", frame=f)
+            cam.keyframe_insert(data_path="rotation_euler", frame=f)
+    else:
+        path = [
+            (0.00, (-10.0, -12.0, 6.5), (0.0, 0.0, 1.4)),
+            (0.35, (-4.5, -7.5, 3.0), (0.0, 0.0, 1.3)),
+            (0.70, (3.5, -5.0, 2.0), (0.0, 0.0, 1.2)),
+            (1.00, (0.5, -2.6, 1.7), (0.0, 0.0, 1.55)),
+        ]
+        for u, pos, tgt in path:
+            f = 1 + int(u * (total - 1))
+            cam.location = (pos[0], pos[1], pos[2] + hz)
+            look_at(cam, (tgt[0], tgt[1], tgt[2] + hz))
+            cam.keyframe_insert(data_path="location", frame=f)
+            cam.keyframe_insert(data_path="rotation_euler", frame=f)
 
     render_animation(scene, cfg, total)
 
