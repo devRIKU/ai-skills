@@ -1,0 +1,95 @@
+# Blender 3D Edit Skill
+
+A skill for AI agents: turn a song + a few lyric lines into a 9:16
+"3D edit" reel — either **3D kinetic typography** (extruded metal words
+popping in on the beat) or a **Minecraft-style blockworld** with a sweeping
+camera — rendered headless in Blender and finished with ffmpeg.
+
+Built from two Instagram reels:
+
+- *"Love Me Not | 3D Typography Edit"* — @hrq.aep1
+- *"From the start | Minecraft Blender Edit"* — @puffinontt
+
+## Quick start
+
+```bash
+pip install -r requirements.txt          # numpy, pillow
+# ffmpeg + Blender 4.x on PATH
+
+# one command, typography style
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style typography --out reel.mp4
+
+# one command, blockworld style
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style blockworld --out reel.mp4
+
+# no Blender? 2D fallback (typography only)
+python scripts/make_reel.py --audio song.mp3 --lyrics lyrics.txt \
+    --style typography --no-blender --out reel.mp4
+```
+
+A lyric file is just lines; `[mm:ss.xx]` stamps are optional:
+
+```
+[0:00.25] TURN THE LIGHT
+[0:02.25] HOLD THE FRAME
+[0:03.75] SAY IT ONCE
+```
+
+Try it on the bundled test track first:
+
+```bash
+python scripts/make_reel.py --audio assets/sample_audio.wav \
+    --lyrics examples/lyrics.txt --style typography --no-blender --out reel.mp4
+```
+
+## How it works
+
+```
+analyze_audio.py  ->  plan_timeline.py  ->  build_*_scene.py  ->  blender  ->  compose.py  ->  check_reel.py
+   beats.json          timeline.json          scene.py           frames/      reel.mp4
+```
+
+1. **Beat grid** — spectral flux + comb search over 60-180 BPM (numpy only).
+2. **Timeline** — lyrics → word timings, snapped to beats, one word at a time.
+3. **Scene** — a standalone Blender Python script, timeline + preset embedded.
+4. **Render** — headless EEVEE, PNG sequence.
+5. **Compose** — ffmpeg: grade, vignette, grain, H.264 + AAC, faststart.
+6. **Check** — 1080x1920, 30 fps, audio, duration.
+
+## File map
+
+| Path | What it is |
+|---|---|
+| `SKILL.md` | the playbook the agent follows |
+| `config/typography_preset.json` | the type look (extrude, metal, camera) |
+| `config/minecraft_preset.json` | the blockworld look (seed, grid, sun) |
+| `scripts/analyze_audio.py` | beat grid + onsets |
+| `scripts/plan_timeline.py` | lyrics + beats → word timeline |
+| `scripts/build_typography_scene.py` | emits the 3D type `scene.py` |
+| `scripts/build_blockworld_scene.py` | emits the voxel `scene.py` |
+| `scripts/scene_common.py` | shared bpy preamble for both builders |
+| `scripts/fake3d_preview.py` | 2D fallback renderer, no Blender needed |
+| `scripts/compose.py` | frames + audio → `reel.mp4` |
+| `scripts/check_reel.py` | spec check, exit 0 = postable |
+| `scripts/make_reel.py` | runs all six stages |
+| `scripts/render.sh` | `blender -b -P scene.py` wrapper |
+| `scripts/media_to_text.py` | text-only copy: media → PDF/CSV |
+| `references/` | style breakdown, bpy notes, beat sync, ffmpeg, Reels specs |
+| `examples/` | lyric sheet, a real timeline.json, sample-audio generator, walkthrough |
+| `assets/` | 6 s test track, its beat CSV, a poster frame, a 6 s preview |
+
+## Requirements
+
+- Python 3.9+, `numpy`, `pillow`
+- `ffmpeg` (with libx264 + aac) on PATH
+- Blender 4.x on PATH for the 3D render (optional — the 2D fallback needs none)
+
+## Notes
+
+- The bundled audio is synthesised by `examples/make_sample_audio.py` — no
+  copyrighted material.
+- The lyric lines in `examples/` are placeholders, not the reference songs.
+- `scripts/media_to_text.py` converts every media file in a copy of this
+  skill to PDF/CSV, for agents that cannot accept binary files.

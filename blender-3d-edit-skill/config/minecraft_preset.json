@@ -1,0 +1,57 @@
+{
+  "style": "blockworld",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "seed": 7,
+  "grid": 18,
+  "block": 1.0,
+  "height_min": 1,
+  "height_max": 5,
+  "noise_freq": 0.16,
+  "grass": [
+    0.3,
+    0.62,
+    0.24
+  ],
+  "stone": [
+    0.48,
+    0.48,
+    0.5
+  ],
+  "snow": [
+    0.92,
+    0.94,
+    0.96
+  ],
+  "sky": [
+    0.55,
+    0.72,
+    0.95
+  ],
+  "sky_strength": 1.0,
+  "sun_color": [
+    1.0,
+    0.82,
+    0.62
+  ],
+  "sun_energy": 4.0,
+  "skin": [
+    0.8,
+    0.6,
+    0.45
+  ],
+  "shirt": [
+    0.15,
+    0.45,
+    0.85
+  ],
+  "pants": [
+    0.16,
+    0.18,
+    0.25
+  ],
+  "lens": 28,
+  "samples": 32,
+  "motion_blur": true
+}

@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""
+build_blockworld_scene.py — write a Blender scene script for the
+"Minecraft Blender Edit" look: a blocky voxel landscape with a block-built
+character, a low sun, and a sweeping camera that ends on a close-up.
+
+    python build_blockworld_scene.py --timeline timeline.json \
+        --config config/minecraft_preset.json --out build/scene.py
+    blender -b -P build/scene.py
+
+Same contract as build_typography_scene.py: timeline.json drives the length
+and the cut points; the emitted scene.py is standalone.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+
+from scene_common import HEADER, FOOTER
+
+BODY = r'''
+import random
+
+
+def _hash01(seed, ix, iy):
+    n = (ix * 374761393 + iy * 668265263 + seed * 144665) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def noise2(seed, x, y):
+    ix, iy = math.floor(x), math.floor(y)
+    fx, fy = x - ix, y - iy
+    fx = fx * fx * (3.0 - 2.0 * fx)
+    fy = fy * fy * (3.0 - 2.0 * fy)
+    a = _hash01(seed, ix, iy)
+    b = _hash01(seed, ix + 1, iy)
+    c = _hash01(seed, ix, iy + 1)
+    d = _hash01(seed, ix + 1, iy + 1)
+    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+
+def unit_cube_mesh(name, mat):
+    mesh = bpy.data.meshes.new(name)
+    verts = [(-.5, -.5, -.5), (.5, -.5, -.5), (.5, .5, -.5), (-.5, .5, -.5),
+             (-.5, -.5, .5), (.5, -.5, .5), (.5, .5, .5), (-.5, .5, .5)]
+    faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
+             (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    mesh.materials.append(mat)
+    return mesh
+
+
+def box(name, size, loc, mat, parent=None):
+    mesh = unit_cube_mesh(name + "_mesh", mat)
+    ob = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(ob)
+    ob.scale = (size[0], size[1], size[2])
+    ob.location = loc
+    if parent is not None:
+        ob.parent = parent
+    return ob
+
+
+def main():
+    cfg, tl = CFG, TIMELINE
+    scene = setup_scene(cfg)
+    make_world(cfg["sky"], cfg.get("sky_strength", 1.0))
+
+    fps = int(cfg["fps"])
+    total = int(math.ceil(tl["duration"] * fps))
+    seed = int(cfg.get("seed", 7))
+    grid = int(cfg.get("grid", 18))
+    block = float(cfg.get("block", 1.0))
+    hmin, hmax = cfg.get("height_min", 1), cfg.get("height_max", 5)
+    freq = float(cfg.get("noise_freq", 0.16))
+
+    mats = {
+        "grass": make_material("grass", cfg["grass"], 0.0, 0.9),
+        "stone": make_material("stone", cfg["stone"], 0.0, 0.9),
+        "snow": make_material("snow", cfg["snow"], 0.0, 0.85),
+    }
+    meshes = {k: unit_cube_mesh("cube_" + k, m) for k, m in mats.items()}
+
+    def height_at(i, j):
+        n = noise2(seed, i * freq, j * freq)
+        return max(1, int(round(hmin + n * (hmax - hmin))))
+
+    # terrain: one stretched block per column, colour picked by height
+    half = grid / 2.0
+    for i in range(grid):
+        for j in range(grid):
+            h = height_at(i, j)
+            key_mat = "grass" if h <= hmin + 1 else ("stone" if h < hmax - 1 else "snow")
+            ob = bpy.data.objects.new("b_%d_%d" % (i, j), meshes[key_mat])
+            bpy.context.collection.objects.link(ob)
+            ob.location = ((i - half) * block, (j - half) * block, h * block / 2.0)
+            ob.scale = (block, block, h * block)
+
+    # the character, standing on the centre column
+    hz = height_at(grid // 2, grid // 2) * block
+    root = bpy.data.objects.new("hero", None)
+    bpy.context.collection.objects.link(root)
+    root.location = (0.0, 0.0, hz)
+
+    skin = make_material("skin", cfg.get("skin", [0.80, 0.60, 0.45]), 0.0, 0.85)
+    shirt = make_material("shirt", cfg.get("shirt", [0.15, 0.45, 0.85]), 0.0, 0.85)
+    pants = make_material("pants", cfg.get("pants", [0.16, 0.18, 0.25]), 0.0, 0.85)
+
+    box("head", (0.5, 0.5, 0.5), (0.0, 0.0, 1.60), skin, root)
+    box("torso", (0.5, 0.28, 0.7), (0.0, 0.0, 1.00), shirt, root)
+    arm_l = box("arm_l", (0.16, 0.16, 0.62), (-0.33, 0.0, 1.00), shirt, root)
+    arm_r = box("arm_r", (0.16, 0.16, 0.62), (0.33, 0.0, 1.00), shirt, root)
+    leg_l = box("leg_l", (0.18, 0.18, 0.60), (-0.13, 0.0, 0.35), pants, root)
+    leg_r = box("leg_r", (0.18, 0.18, 0.60), (0.13, 0.0, 0.35), pants, root)
+
+    # idle bob + arm swing, keyed every few frames
+    step = max(2, total // 24)
+    for f in range(1, total + 2, step):
+        t = f / float(fps)
+        root.location = (0.0, 0.0, hz + 0.04 * math.sin(t * 4.0))
+        root.keyframe_insert(data_path="location", frame=f)
+        swing = math.radians(26.0 * math.sin(t * 4.0))
+        for ob, sgn in ((arm_l, 1.0), (arm_r, -1.0), (leg_l, -1.0), (leg_r, 1.0)):
+            ob.rotation_euler = (sgn * swing, 0.0, 0.0)
+            ob.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    # sun
+    sun_data = bpy.data.lights.new("Sun", "SUN")
+    sun_data.energy = float(cfg.get("sun_energy", 4.0))
+    sun_data.color = tuple(cfg.get("sun_color", [1.0, 0.82, 0.62]))
+    sun = bpy.data.objects.new("Sun", sun_data)
+    bpy.context.collection.objects.link(sun)
+    sun.rotation_euler = (math.radians(58), 0.0, math.radians(35))
+
+    # camera: wide establishing -> low push -> orbit -> close on the face
+    cam = add_camera(cfg.get("lens", 28), (0.0, -10.0, hz + 5.0), (math.radians(80), 0.0, 0.0))
+    path = [
+        (0.00, (-10.0, -12.0, 6.5), (0.0, 0.0, 1.4)),
+        (0.35, (-4.5, -7.5, 3.0), (0.0, 0.0, 1.3)),
+        (0.70, (3.5, -5.0, 2.0), (0.0, 0.0, 1.2)),
+        (1.00, (0.5, -2.6, 1.7), (0.0, 0.0, 1.55)),
+    ]
+    for u, pos, tgt in path:
+        f = 1 + int(u * (total - 1))
+        cam.location = (pos[0], pos[1], pos[2] + hz)
+        look_at(cam, (tgt[0], tgt[1], tgt[2] + hz))
+        cam.keyframe_insert(data_path="location", frame=f)
+        cam.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    render_animation(scene, cfg, total)
+
+
+'''
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Emit a Blender scene for a blocky Minecraft-style edit")
+    ap.add_argument("--timeline", required=True)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--out", default="build/scene.py")
+    ap.add_argument("--frames-dir", default="build/frames")
+    args = ap.parse_args()
+
+    with open(args.timeline) as fh:
+        timeline = json.load(fh)
+    with open(args.config) as fh:
+        cfg = json.load(fh)
+    cfg["out_dir"] = os.path.abspath(args.frames_dir)
+
+    script = (HEADER.replace("__CFG_JSON__", json.dumps(cfg))
+                    .replace("__TIMELINE_JSON__", json.dumps(timeline))
+              + BODY + FOOTER)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w") as fh:
+        fh.write(script)
+    print("scene script: %s  (%d frames @ %d fps, seed %s)"
+          % (args.out, int(round(timeline["duration"] * cfg["fps"])),
+             cfg["fps"], cfg.get("seed")))
+
+
+if __name__ == "__main__":
+    main()

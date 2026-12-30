@@ -1,0 +1,144 @@
+{
+ "fps": 30,
+ "duration": 6.0,
+ "lines": [
+  {
+   "text": "TURN THE LIGHT",
+   "start": 0.25,
+   "end": 2.25
+  },
+  {
+   "text": "HOLD THE FRAME",
+   "start": 2.25,
+   "end": 3.75
+  },
+  {
+   "text": "SAY IT ONCE",
+   "start": 3.75,
+   "end": 5.25
+  },
+  {
+   "text": "STAY TILL DAWN",
+   "start": 5.25,
+   "end": 6.0
+  }
+ ],
+ "words": [
+  {
+   "text": "TURN",
+   "start": 0.25,
+   "end": 0.917,
+   "line": 0,
+   "index": 0,
+   "display_end": 0.917
+  },
+  {
+   "text": "THE",
+   "start": 0.917,
+   "end": 1.583,
+   "line": 0,
+   "index": 1,
+   "display_end": 1.583
+  },
+  {
+   "text": "LIGHT",
+   "start": 1.583,
+   "end": 2.25,
+   "line": 0,
+   "index": 2,
+   "display_end": 2.25
+  },
+  {
+   "text": "HOLD",
+   "start": 2.25,
+   "end": 2.722,
+   "line": 1,
+   "index": 0,
+   "display_end": 2.722
+  },
+  {
+   "text": "THE",
+   "start": 2.722,
+   "end": 3.218,
+   "line": 1,
+   "index": 1,
+   "display_end": 3.218
+  },
+  {
+   "text": "FRAME",
+   "start": 3.218,
+   "end": 3.75,
+   "line": 1,
+   "index": 2,
+   "display_end": 3.75
+  },
+  {
+   "text": "SAY",
+   "start": 3.75,
+   "end": 4.211,
+   "line": 2,
+   "index": 0,
+   "display_end": 4.211
+  },
+  {
+   "text": "IT",
+   "start": 4.211,
+   "end": 4.707,
+   "line": 2,
+   "index": 1,
+   "display_end": 4.707
+  },
+  {
+   "text": "ONCE",
+   "start": 4.707,
+   "end": 5.25,
+   "line": 2,
+   "index": 2,
+   "display_end": 5.25
+  },
+  {
+   "text": "STAY",
+   "start": 5.25,
+   "end": 5.5,
+   "line": 3,
+   "index": 0,
+   "display_end": 5.5
+  },
+  {
+   "text": "TILL",
+   "start": 5.5,
+   "end": 5.699,
+   "line": 3,
+   "index": 1,
+   "display_end": 5.699
+  },
+  {
+   "text": "DAWN",
+   "start": 5.699,
+   "end": 6.0,
+   "line": 3,
+   "index": 2,
+   "display_end": 6.0
+  }
+ ],
+ "cuts": [
+  0.24,
+  2.225,
+  4.211
+ ],
+ "bpm": 120.9,
+ "beats": [
+  0.24,
+  0.737,
+  1.233,
+  1.729,
+  2.225,
+  2.722,
+  3.218,
+  3.714,
+  4.211,
+  4.707,
+  5.203,
+  5.699
+ ]
+}

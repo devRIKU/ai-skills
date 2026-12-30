@@ -1,0 +1,6 @@
+# Sample lyric sheet for the typography edit.
+# [mm:ss.xx] stamps pin a line to a time; unstamped lines snap to the beat grid.
+[0:00.25] TURN THE LIGHT
+[0:02.25] HOLD THE FRAME
+[0:03.75] SAY IT ONCE
+[0:05.25] STAY TILL DAWN
