@@ -1,0 +1,266 @@
+{
+  "_comment": "Who is on screen, what recurring objects mean, and the prompt scaffolding every generated frame inherits. Edit 'cast' once and the whole reel stays visually consistent.",
+  "cast": {
+    "lead_female": {
+      "id": "F",
+      "label": "the beloved",
+      "look": "young South Asian woman, long wavy black hair parted in the middle, small round bindi, gold jhumka earrings, maroon silk saree with a gold border, kohl-lined eyes, soft half-smile"
+    },
+    "lead_male": {
+      "id": "M",
+      "label": "the lover",
+      "look": "young South Asian man with thick dark curls, plain off-white kurta, deep maroon shawl over one shoulder, gentle half-smile, soft jawline"
+    },
+    "hands": {
+      "id": "H",
+      "label": "the hands",
+      "look": "slender brown hands, faint mehndi on the fingertips, a thin gold ring, palms slightly open toward the light"
+    }
+  },
+  "motifs": {
+    "naina": {
+      "motif": "eyes",
+      "words": [
+        "naina",
+        "nain",
+        "nazar",
+        "aankh",
+        "dekh",
+        "nigaahein",
+        "eyes"
+      ],
+      "objects": [
+        "a single enormous kohl-lined eye",
+        "gold jhumka earrings catching lamplight",
+        "a bindi like a small dark sun"
+      ],
+      "devices": [
+        "macro_detail",
+        "eye_surreal",
+        "dual_portrait"
+      ]
+    },
+    "phool": {
+      "motif": "flowers",
+      "words": [
+        "phool",
+        "gulab",
+        "shabnam",
+        "mehka",
+        "kali",
+        "bahar"
+      ],
+      "objects": [
+        "a sunflower larger than her head",
+        "dew beading on petals",
+        "marigold garlands hanging in ropes"
+      ],
+      "devices": [
+        "bazaar_scene",
+        "sticker_pop",
+        "poster_tableau"
+      ]
+    },
+    "chand": {
+      "motif": "sky",
+      "words": [
+        "chand",
+        "chaand",
+        "raat",
+        "sitara",
+        "asmaan",
+        "taara",
+        "moon",
+        "chandni",
+        "chandni",
+        "noor"
+      ],
+      "objects": [
+        "a ringed planet hanging low",
+        "a sky full of dust-gold stars",
+        "the moon half-hidden behind her shoulder"
+      ],
+      "devices": [
+        "cosmic_scale",
+        "poster_tableau"
+      ]
+    },
+    "baarish": {
+      "motif": "rain",
+      "words": [
+        "baarish",
+        "saawan",
+        "boond",
+        "rimjhim",
+        "badal",
+        "barish"
+      ],
+      "objects": [
+        "rain streaks lit warm from one side",
+        "droplets caught on a windowpane",
+        "a wet street mirroring lanterns"
+      ],
+      "devices": [
+        "poster_tableau",
+        "torn_collage",
+        "macro_detail"
+      ]
+    },
+    "zakhm": {
+      "motif": "healing",
+      "words": [
+        "zakhm",
+        "marham",
+        "dard",
+        "dil",
+        "dilasa",
+        "aaram"
+      ],
+      "objects": [
+        "a single green leaf resting on an open palm",
+        "amber light leaking through fingers",
+        "a brass ointment jar beside an open book"
+      ],
+      "devices": [
+        "macro_detail",
+        "poster_tableau"
+      ]
+    },
+    "sheher": {
+      "motif": "bazaar",
+      "words": [
+        "sheher",
+        "bazaar",
+        "bazar",
+        "gali",
+        "chowk",
+        "dukaan",
+        "sadak"
+      ],
+      "objects": [
+        "hand-painted shop signs stacked above a fruit stall",
+        "mounds of oranges under bare bulbs",
+        "a narrow lane sparkling with fairy lights"
+      ],
+      "devices": [
+        "bazaar_scene",
+        "poster_tableau"
+      ]
+    },
+    "sapna": {
+      "motif": "dream",
+      "words": [
+        "sapna",
+        "khwab",
+        "neend",
+        "khayal",
+        "dhundhla"
+      ],
+      "objects": [
+        "a torn-edged photographic plate dissolving into paint",
+        "water refracting her silhouette",
+        "two realities overlapping at the seam"
+      ],
+      "devices": [
+        "torn_collage",
+        "eye_surreal"
+      ]
+    },
+    "safar": {
+      "motif": "journey",
+      "words": [
+        "safar",
+        "raasta",
+        "door",
+        "musafir",
+        "manzil",
+        "chal",
+        "dhoop",
+        "roshni",
+        "subah",
+        "raah"
+      ],
+      "objects": [
+        "a road vanishing into amber haze",
+        "a paper boat on a dark canal",
+        "dust motes crossing a shaft of light"
+      ],
+      "devices": [
+        "poster_tableau",
+        "cosmic_scale"
+      ]
+    },
+    "ishq": {
+      "motif": "love",
+      "words": [
+        "ishq",
+        "pyaar",
+        "jaan",
+        "dil",
+        "mohabbat",
+        "saath",
+        "chitthi",
+        "khat",
+        "baatein",
+        "aangan",
+        "saath"
+      ],
+      "objects": [
+        "two figures almost touching at the fingertips",
+        "a pressed flower inside a folded letter",
+        "hands overlapping on a book"
+      ],
+      "devices": [
+        "dual_portrait",
+        "macro_detail",
+        "sticker_pop"
+      ]
+    },
+    "sur": {
+      "motif": "music",
+      "words": [
+        "gaana",
+        "sur",
+        "dhol",
+        "sargam",
+        "dhun",
+        "awaaz",
+        "dhun",
+        "sargam",
+        "awaaz",
+        "gaa"
+      ],
+      "objects": [
+        "a harmonium glowing on a wooden floor",
+        "a tanpura leaning against a wall",
+        "sound shown as ripples in the air"
+      ],
+      "devices": [
+        "poster_tableau",
+        "bazaar_scene"
+      ]
+    }
+  },
+  "default_motif": "love",
+  "prompt_scaffold": {
+    "style_anchor": "painterly anime illustration, hand-painted cel with visible gouache brushwork, warm sepia and maroon palette, gentle halation and fine film grain, soft bloom in the highlights",
+    "medium": "drawn 2D illustration, subtle paper fibre texture, no 3D rendering",
+    "light": "warm single-source lamplight from the upper left, amber bounce light, deep umber shadows with detail held in them",
+    "framing_vertical": "vertical 9:16 composition with the subject centred and the lower third kept visually quiet for typography",
+    "consistency": "same two leads as the cast sheet, identical jewellery, hairline and clothing colours in every frame, consistent eye shape",
+    "negative": "text, letters, words, captions, subtitles, watermark, signature, logo, UI, borders, frame edges, extra fingers, deformed hands, fused limbs, photorealistic skin, 3D render, western children's cartoon, flat vector, cluttered background"
+  },
+  "surreal_rules": {
+    "_comment": "One drawable impossibility per device. Devices that already imply their twist (cosmic_scale, torn_collage, eye_surreal, sticker_pop) add nothing — doubling up makes models over-commit.",
+    "by_device": {
+      "dual_portrait": "",
+      "macro_detail": "one element is scaled ten times larger than the room around it, yet lit as if it belongs",
+      "poster_tableau": "a single unrelated object drifts through the air, casting a soft shadow on the scene",
+      "bazaar_scene": "an oversized flat icon with a crisp paper border hovers among the goods",
+      "cosmic_scale": "",
+      "torn_collage": "",
+      "eye_surreal": "",
+      "sticker_pop": ""
+    }
+  }
+}

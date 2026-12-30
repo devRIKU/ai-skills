@@ -1,0 +1,34 @@
+{
+  "_comment": "Art-direction overrides for examples/demo_lyrics.json. Any non-empty field beats the planner's guess. Copy build/direction.todo.json and fill in the shots you care about, then re-run reel_plan.py with --direction.",
+  "shots": {
+    "shot_004": {
+      "scene": "a letter half-unfolded on a charpai, one pressed marigold inside, kerosene lamp at the edge of frame",
+      "object": "ink bleeding into the paper where the nib rested too long",
+      "gesture": "reading by lamplight, lips slightly parted, one hand flat on the page",
+      "device": "macro_detail",
+      "surreal": "the handwriting lifts off the page as fine gold dust and drifts toward the lamp",
+      "motion": { "type": "drift_right", "zoom": 1.07 }
+    },
+    "shot_008": {
+      "scene": "a wooden table, brass bowl of water, crushed green leaves, late afternoon light through a jaali screen",
+      "object": "a single green leaf resting in an open palm, veins catching light",
+      "gesture": "palms open, fingers relaxed, a thin gold ring",
+      "device": "macro_detail"
+    },
+    "shot_011": {
+      "scene": "a fruit market lane at golden hour, stacked crates of oranges, a hand-painted sign that reads only as shapes, marigold ropes overhead",
+      "object": "one sunflower larger than her head, held in both hands",
+      "gesture": "walking through the lane, glancing back over one shoulder",
+      "device": "bazaar_scene",
+      "extra": "blank shop signs, no readable lettering, dust in the light"
+    },
+    "shot_018": {
+      "scene": "deep space, a banded ringed planet hanging close, the figure small against it",
+      "object": "her hair lifting as if weightless",
+      "gesture": "back to camera, chin lifted, maroon dupatta drifting",
+      "device": "cosmic_scale",
+      "palette": "night",
+      "motion": { "type": "pull_out", "zoom": 1.1 }
+    }
+  }
+}

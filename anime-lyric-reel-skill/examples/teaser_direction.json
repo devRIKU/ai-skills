@@ -1,0 +1,37 @@
+{
+  "shots": {
+    "shot_001": {
+      "device": "dual_portrait",
+      "palette": "warm",
+      "scene": "a dim room with deep red damask wallpaper and a single brass lamp, evening settling",
+      "object": "gold jhumka earrings catching lamplight",
+      "gesture": "the beloved large at right, looking slightly off-frame; the lover soft at left",
+      "subtitle": "Naina"
+    },
+    "shot_002": {
+      "device": "macro_detail",
+      "palette": "deep",
+      "scene": "a wooden table with an open book, a brass bowl, crushed green leaves and a brass ointment jar",
+      "object": "a single green leaf resting in an open palm, veins catching the lamp",
+      "gesture": "a single leaf steadied by one thumb",
+      "subtitle": "Zakhm pe Marham"
+    },
+    "shot_003": {
+      "device": "torn_collage",
+      "palette": "warm",
+      "scene": "a photographic plate of an eye with a bindi, torn paper edges layered over deep red damask wallpaper",
+      "object": "a sunflower held up beside her face",
+      "gesture": "a tiny sunflower tucked near her cheek",
+      "surreal": "the painted scene bleeds into the photograph at a ragged seam",
+      "subtitle": "Phool pe Shabnam"
+    },
+    "shot_004": {
+      "device": "cosmic_scale",
+      "palette": "night",
+      "scene": "deep space, a banded ringed planet hanging close behind her",
+      "object": "her hair lifting as if weightless",
+      "gesture": "back to camera, chin lifted, dupatta drifting",
+      "subtitle": "Chand sa Chehra Tera"
+    }
+  }
+}

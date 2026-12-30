@@ -1,0 +1,97 @@
+{
+  "_comment": "Look + edit grammar for the Anime Lyric Reel. Every key here is read by the scripts (nothing decorative). Change the palette and all prompts, subtitles and grades follow.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "letterbox": 0.055,
+    "safe_margin": 0.08
+  },
+  "palette": {
+    "name": "sepia-maroon",
+    "paper": "#f1c192",
+    "mid": "#925b42",
+    "deep": "#431b09",
+    "shadow": "#1b1615",
+    "accent": "#f5cd72",
+    "highlight": "#f6ead8",
+    "cool": "#0b0913",
+    "cool_accent": "#d6c070"
+  },
+  "grade": {
+    "contrast": 1.06,
+    "saturation": 1.05,
+    "warmth": 0.06,
+    "lift": 0.012,
+    "vignette": 0.3,
+    "noise": 6,
+    "bloom_opacity": 0.22
+  },
+  "motion": {
+    "zoom_max": 1.1,
+    "drift_px": [
+      4,
+      14
+    ],
+    "handheld": 0.3
+  },
+  "devices": [
+    "dual_portrait",
+    "macro_detail",
+    "poster_tableau",
+    "torn_collage",
+    "cosmic_scale",
+    "bazaar_scene",
+    "eye_surreal",
+    "sticker_pop"
+  ],
+  "device_rules": {
+    "calm_devices": [
+      "macro_detail",
+      "poster_tableau",
+      "cosmic_scale",
+      "dual_portrait"
+    ],
+    "loud_devices": [
+      "sticker_pop",
+      "eye_surreal",
+      "torn_collage"
+    ],
+    "use_keyword_hint": true
+  },
+  "shot": {
+    "min_seconds": 1.2,
+    "max_seconds": 4.8,
+    "snap_tolerance": 0.3
+  },
+  "transitions": {
+    "fade_seconds": 0.24,
+    "flash": 0.16
+  },
+  "subtitles": {
+    "enabled": true,
+    "font": "DejaVu Serif",
+    "transform": "title",
+    "size_ratio": 0.03,
+    "color": "#f0e6d8",
+    "shadow": 0.35,
+    "letter_spacing": 1.2,
+    "fade_in": 0.18,
+    "fade_out": 0.22,
+    "max_chars": 42,
+    "uppercase_chorus": false,
+    "karaoke": false
+  },
+  "audio": {
+    "loudness_lufs": -14,
+    "true_peak": -1.5,
+    "fade_in": 0.25,
+    "fade_out": 1.2,
+    "tail_seconds": 0.4
+  },
+  "render": {
+    "crf": 20,
+    "preset": "medium",
+    "intermediate_crf": 18
+  }
+}

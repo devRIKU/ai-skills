@@ -1,0 +1,26 @@
+# Working directories created by render.py / reel_plan.py
+build/
+build_*/
+reel_build/
+reel_demo/
+clips/
+
+# Intermediates in the working dir
+timeline.mp4
+mock_song.wav
+lyrics.ass
+lyrics.srt
+storyboard.png
+
+# Generated frames are per-project; keep the curated examples only
+frames/
+!examples/preview/frames/
+
+# Delivered renders
+reel.mp4
+*.mp4
+!examples/preview/*.mp4
+
+# Python
+__pycache__/
+*.pyc
