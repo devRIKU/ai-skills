@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Block song edit</title>
+<style>@font-face{font-family:Baloo2;src:url(Baloo2-ExtraBold.ttf);font-weight:800}body{margin:0;background:#111}canvas{display:block;height:100vh;margin:auto}</style><canvas id="c"></canvas>
+<script type="module">
+// loads ../film.js of the project folder. window.frame(t) returns one picture as jpg; ?play=1 plays slowly in a normal browser window
+const q=new URLSearchParams(location.search);window.err=null;window.onerror=(m,f,l)=>{window.err=m+' '+l};
+try{await document.fonts.load('800 80px Baloo2','घर');await document.fonts.load('800 80px Baloo2','Aa');
+const cv=document.getElementById('c');const film=await import('../'+(q.get('film')||'film.js'));const f=await film.boot(cv,+q.get('w')||540,+q.get('h')||960,q);
+window.frame=(t,k=.95)=>{f.render(t);return cv.toDataURL('image/jpeg',k)};window.dur=f.dur;window.size=f.size;window.cues=f.cues||{};window.cover=f.cover==null?null:f.cover;
+const g=document.createElement('canvas').getContext('webgl2'),x=g&&g.getExtension('WEBGL_debug_renderer_info');window.gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'?';window.ready=1;
+if(q.get('play')){let t=0;const go=()=>{f.render(t);t=(t+1/12)%f.dur;requestAnimationFrame(go)};go()}
+}catch(e){window.err=String(e.stack||e);window.ready=1}
+</script>

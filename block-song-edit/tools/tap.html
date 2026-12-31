@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tap the words</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1c1f24}textarea{width:100%;height:90px;font:inherit;box-sizing:border-box}button{font:inherit;padding:10px 18px;border:0;border-radius:10px;background:#1f8a3b;color:#fff;cursor:pointer;margin:4px 6px 4px 0}button.g{background:#e7eaef;color:#1c1f24}#w span{display:inline-block;padding:4px 10px;margin:4px;border-radius:8px;background:#eef1f5}#w .on{background:#ffd76a}#w .ok{background:#cdeed6}#w small{color:#667}label{display:block;margin:14px 0 4px;font-weight:600}input[type=number]{width:90px;font:inherit}</style>
+<h2>Har shabd ka time, ek tap se</h2>
+<label>1. Gaane ki file</label><input type="file" id="f" accept="audio/*,video/*"><audio id="a" controls style="display:block;width:100%;margin-top:8px"></audio>
+<label>2. Shabd, jaise gaaye jaate hain (repeat bhi likho)</label><textarea id="x" placeholder="चलो घर चलें साथ"></textarea>
+<label>3. Kahan se shuru (second) <input type="number" id="s" value="0" step="0.1"> &nbsp; speed <input type="number" id="r" value="0.75" min="0.5" max="1" step="0.05"></label>
+<button id="go">Shuru</button><button class="g" id="un">Ek peeche</button><button class="g" id="ck">Check: suno aur dekho</button><button id="sv">words.json save karo</button>
+<p>Gaana chalega. Har shabd shuru hote hi <b>Space</b> dabao (phone par neeche wala button).</p><button id="tp" style="width:100%;padding:26px">TAP</button><div id="w"></div>
+<script>
+const $=i=>document.getElementById(i),A=$('a');let W=[],T=[],n=0,check=0;
+$('f').onchange=e=>{A.src=URL.createObjectURL(e.target.files[0])};
+const show=()=>{const t=A.currentTime-(+$('s').value);$('w').innerHTML='';W.forEach((w,i)=>{const s=document.createElement('span');s.textContent=w+' ';if(T[i]!=null){s.className='ok';const m=document.createElement('small');m.textContent=T[i].toFixed(2);s.append(m)}if(check?(T[i]<=t&&(T[i+1]==null||T[i+1]>t)):i===n)s.className='on';$('w').append(s)})};
+const start=c=>{W=$('x').value.trim().split(/\s+/).filter(Boolean);if(!W.length||!A.src){alert('Pehle gaana aur shabd daalo');return}check=c;if(!c){T=[];n=0}A.preservesPitch=true;A.playbackRate=c?1:+$('r').value;A.currentTime=+$('s').value;A.play();show()};
+// a finger is about 0.08 s late, at any speed
+const tap=()=>{if(check||n>=W.length)return;T[n]=Math.max(0,A.currentTime-(+$('s').value)-.08*A.playbackRate);n++;if(n===W.length)A.pause();show()};
+$('go').onclick=()=>start(0);$('ck').onclick=()=>start(1);$('un').onclick=()=>{if(n){n--;T.length=n;A.currentTime=Math.max(0,(T[n-1]??0)+(+$('s').value)-1);show()}};$('tp').onpointerdown=tap;
+onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){e.preventDefault();if(!e.repeat)tap()}};A.ontimeupdate=()=>check&&show();
+$('sv').onclick=()=>{const b=new Blob([JSON.stringify(W.map((s,i)=>({t:+(T[i]??0).toFixed(2),s,mark:T[i]==null?'guess':'ok'})),null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='words.json';a.click()};
+</script>
