@@ -9,8 +9,12 @@ Two binaries make the `blood` and `bloodshot` skills work:
 
 | What | Repo | Lands at |
 |---|---|---|
-| **Blood** compiler (0.0.30) + `blood-dev` + std store | `anomalyco/blood` | `~/.local/opt/blood-<ver>/`, linked into `~/.local/bin/blood` |
-| **Bloodshot** CLI (0.1.2) + its FFmpeg libs | `anomalyco/bloodshot` | `~/.local/bin/bloodshot`, libs in `~/.local/bin/lib/bloodshot/` |
+| **Blood** compiler + `blood-dev` + std store | `anomalyco/blood` | `~/.local/opt/blood-<ver>/`, linked into `~/.local/bin/blood` |
+| **Bloodshot** CLI + its FFmpeg libs | `anomalyco/bloodshot` | `~/.local/bin/bloodshot`, libs in `~/.local/bin/lib/bloodshot/` |
+
+Nothing is shipped in this skill: no compiler, no binary. The script fetches
+the **latest GitHub release** every time it runs, so a new release is picked
+up by re-running it — never edit a version into the skill.
 
 ## Install
 
@@ -19,12 +23,13 @@ python tools/install.py            # both
 python tools/install.py --check    # what is there, and does it run?
 python tools/install.py --blood-only
 python tools/install.py --bloodshot-only
-python tools/install.py --blood-version 0.0.30 --bloodshot-version 0.1.2
+python tools/install.py --blood-version 0.0.30   # pin only if asked to
 ```
 
-It downloads the release tarball, checks its SHA-256 against the release's
-`SHA256SUMS.txt` (Blood) or `.sha256` file (Bloodshot), extracts under
-`~/.local`, and links the commands. Nothing else on the machine is touched.
+It asks the GitHub API for the newest release, downloads its tarball, checks
+the SHA-256 against the release's `SHA256SUMS.txt` (Blood) or `.sha256` file
+(Bloodshot), extracts under `~/.local`, and links the commands. Re-run it to
+update to a newer release. Nothing else on the machine is touched.
 Python 3.9+, standard library only.
 
 After installing, tell the user to add `~/.local/bin` to PATH if it is not

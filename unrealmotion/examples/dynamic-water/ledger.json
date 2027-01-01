@@ -1,0 +1,65 @@
+{
+  "format": "unrealmotion-native",
+  "method": "continuous-world-camera",
+  "cameraKnots": 22,
+  "canvasTransitions": false,
+  "assemblyOrder": [
+    "bearing",
+    "rotor",
+    "seal",
+    "bezel",
+    "bolts"
+  ],
+  "beats": [
+    {
+      "time": 0,
+      "id": "question",
+      "carrier": "Establish the connected water system and launch the explanatory motion."
+    },
+    {
+      "time": 3.2,
+      "id": "impeller",
+      "carrier": "Stop the drive, unthread the bolts, then withdraw the cover axially and laterally."
+    },
+    {
+      "time": 6.8,
+      "id": "pressure",
+      "carrier": "Align the same cover laterally, seat it axially, tighten its bolts, then restart the pump."
+    },
+    {
+      "time": 10.2,
+      "id": "meter",
+      "carrier": "Follow the connected outlet pipe into the adjacent meter assembly."
+    },
+    {
+      "time": 13.5,
+      "id": "measure",
+      "carrier": "Seat bearing, rotor, gasket, bezel and individual bolts in dependency order."
+    },
+    {
+      "time": 17.5,
+      "id": "counter",
+      "carrier": "Raise the camera from the operating meter to its world-anchored live counter."
+    },
+    {
+      "time": 20.5,
+      "id": "bars",
+      "carrier": "Truck the actual camera to the stationary zero-baseline comparison panel."
+    },
+    {
+      "time": 24.2,
+      "id": "line",
+      "carrier": "Lift the camera through the same world to the recorded-flow panel."
+    },
+    {
+      "time": 27.8,
+      "id": "donut",
+      "carrier": "Arc toward the share panel while preserving category identities and colors."
+    },
+    {
+      "time": 30.3,
+      "id": "recap",
+      "carrier": "Widen the same continuous world to reveal the complete visual route."
+    }
+  ]
+}

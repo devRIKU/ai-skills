@@ -3,6 +3,9 @@
 Install the **Blood** compiler and the **Bloodshot** CLI on Linux x86_64 or
 macOS arm64, SHA-256 verified from the official GitHub releases.
 
+No compiler or binary lives in this skill — it always downloads the latest
+release, so a new release is one re-run away.
+
 ```bash
 python tools/install.py            # install both
 python tools/install.py --check    # verify
@@ -10,9 +13,9 @@ python tools/install.py --check    # verify
 
 | Command | What it installs |
 |---|---|
-| `python tools/install.py` | Blood 0.0.30 compiler + std store, Bloodshot 0.1.2 CLI |
+| `python tools/install.py` | latest Blood compiler + std store, latest Bloodshot CLI |
 | `--blood-only` / `--bloodshot-only` | just one of them |
-| `--blood-version 0.0.30 --bloodshot-version 0.1.2` | pin a version (default: latest) |
+| `--blood-version X --bloodshot-version Y` | pin a version (default: latest) |
 
 Everything goes under `~/.local`:
 

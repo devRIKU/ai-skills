@@ -1,0 +1,11 @@
+node_modules/
+.openrouter_key
+*.mp4
+*.wav
+*.mp3
+footage/
+vo/
+contact_sheet.png
+clips_sheet.png
+final_sheet.png
+.trailer-gpu.lock/

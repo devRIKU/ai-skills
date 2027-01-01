@@ -1,0 +1,11 @@
+{
+  "name": "motion-design-film",
+  "version": "2.0.0",
+  "description": "Claude skill: motion-graphics trailer films of web games, rendered by code",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

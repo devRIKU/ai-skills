@@ -1,0 +1,17 @@
+{
+  "model": "elevenlabs/eleven-v4",
+  "voice": "liam",
+  "duration": 120,
+  "lines": [
+    { "start": 0.6, "text": "What if your whole day had one calm place?", "spoken": "[curious] What if your whole day had one calm place?" },
+    { "start": 12.6, "text": "Today it's forty-three emails, five apps for notes, and a reminder for the reminder." },
+    { "start": 20.6, "text": "There is a better way.", "spoken": "[softly] There is a better way." },
+    { "start": 24.6, "text": "Orbit collects everything in one inbox. You plan your week by dragging. Then you focus on one thing at a time." },
+    { "start": 40.4, "text": "Simple. Fast. Private. Yours.", "spoken": "[excited] Simple. Fast. Private. Yours." },
+    { "start": 44.6, "text": "A smart inbox, a week planner, focus mode, habits, shared lists and calm reminders." },
+    { "start": 56.6, "text": "Less noise. More of what matters.", "spoken": "[softly] Less noise... More of what matters." },
+    { "start": 64.6, "text": "A hundred and twenty thousand people already plan with Orbit — and save two hours every week." },
+    { "start": 88.6, "text": "Share lists with family and friends, and move through the week together." },
+    { "start": 112.6, "text": "Orbit. Try it free.", "spoken": "[excited] Orbit. Try it free." }
+  ]
+}

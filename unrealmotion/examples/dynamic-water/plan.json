@@ -1,0 +1,100 @@
+{
+  "status": "authored",
+  "subject": "A connected water system, pump cutaway, meter and illustrative data",
+  "duration": 32,
+  "pace": "calm",
+  "assetStrategy": "multi",
+  "styleLock": "Same simple pastel cutaway, sage ground, cream supports, muted-blue housings, gold rotors and pale-blue water pipes.",
+  "motion": [
+    "Same persistent scene geometry throughout; camera follows the connected pipe into the adjacent mechanism.",
+    "Axial dependency-ordered insertion and individual bolt seating before operation.",
+    "World-anchored data panels stay in place while the camera travels between them.",
+    "32 seconds: 0.75x the former 24-second film speed."
+  ],
+  "data": {
+    "source": "Illustrative demo, not measured performance.",
+    "flowRateUnit": "L/min",
+    "usageUnit": "L/hari",
+    "usageTotal": 300,
+    "categoryColors": "Stable across bar and donut."
+  },
+  "referenceIds": [
+    "overview",
+    "pump-detail",
+    "meter-detail"
+  ],
+  "limits": [
+    "Conceptual pump/meter assemblies; no OEM or calibration accuracy claim.",
+    "All chart values are illustrative and labeled as such."
+  ],
+  "shots": [
+    {
+      "id": "question",
+      "start": 0,
+      "end": 3.2,
+      "action": "Establish the connected water system and launch the explanatory motion."
+    },
+    {
+      "id": "impeller",
+      "start": 3.2,
+      "end": 6.8,
+      "action": "Stop the drive, unthread the bolts, then withdraw the cover axially and laterally."
+    },
+    {
+      "id": "pressure",
+      "start": 6.8,
+      "end": 10.2,
+      "action": "Align the same cover laterally, seat it axially, tighten its bolts, then restart the pump."
+    },
+    {
+      "id": "meter",
+      "start": 10.2,
+      "end": 13.5,
+      "action": "Follow the connected outlet pipe into the adjacent meter assembly."
+    },
+    {
+      "id": "measure",
+      "start": 13.5,
+      "end": 17.5,
+      "action": "Seat bearing, rotor, gasket, bezel and individual bolts in dependency order."
+    },
+    {
+      "id": "counter",
+      "start": 17.5,
+      "end": 20.5,
+      "action": "Raise the camera from the operating meter to its world-anchored live counter."
+    },
+    {
+      "id": "bars",
+      "start": 20.5,
+      "end": 24.2,
+      "action": "Truck the actual camera to the stationary zero-baseline comparison panel."
+    },
+    {
+      "id": "line",
+      "start": 24.2,
+      "end": 27.8,
+      "action": "Lift the camera through the same world to the recorded-flow panel."
+    },
+    {
+      "id": "donut",
+      "start": 27.8,
+      "end": 30.3,
+      "action": "Arc toward the share panel while preserving category identities and colors."
+    },
+    {
+      "id": "recap",
+      "start": 30.3,
+      "end": 32,
+      "action": "Widen the same continuous world to reveal the complete visual route."
+    }
+  ],
+  "cameraMethod": "One world, a continuous timed 3D Hermite camera path, changing view angle and optical zoom; no canvas-slide handoffs.",
+  "assemblyOrder": [
+    "bearing",
+    "rotor",
+    "seal",
+    "bezel",
+    "bolts"
+  ]
+}
